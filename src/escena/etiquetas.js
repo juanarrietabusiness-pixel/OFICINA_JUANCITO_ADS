@@ -54,13 +54,14 @@ export function quitarEtiquetas(lista) {
   lista.length = 0;
 }
 
-// Quién gana cuando dos etiquetas se pisan: lo elegido, luego los rótulos de isla y grupo, lo resaltado,
-// los agentes y por último los clientes.
+// Quién gana cuando dos etiquetas se pisan: lo elegido; luego lo que la selección resalta (los clientes de
+// un agente importan más que el rótulo de su isla); los rótulos de isla y grupo; los agentes; los clientes.
 function prioridad(el) {
   const c = el.classList;
   if (c.contains("esc-elegida")) return 0;
-  if (c.contains("esc-etq-isla") || c.contains("esc-etq-grupo") || c.contains("esc-etq-muelle")) return 1;
-  if (c.contains("esc-resaltada")) return 2;
+  const rotulo = c.contains("esc-etq-isla") || c.contains("esc-etq-grupo") || c.contains("esc-etq-muelle");
+  if (c.contains("esc-resaltada") && !rotulo) return 1;
+  if (rotulo) return 2;
   return c.contains("esc-etq-agente") ? 3 : 4;
 }
 

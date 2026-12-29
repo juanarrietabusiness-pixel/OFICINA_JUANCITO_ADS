@@ -116,3 +116,20 @@ describe("un agente trabaja por MCP", () => {
     expect(r.datos.result.tools.map((x) => x.name)).not.toContain("crear_tarea");
   });
 });
+
+describe("las tareas programadas de fábrica", () => {
+  it("nacen en pausa; al activarla recibe su próxima hora desde ahora y no corre lo atrasado", async () => {
+    const o = await oficina();
+    const todas = (await o.pedir("GET", "/api/rutinas")).datos;
+    expect(todas.length).toBe(18);
+    expect(todas.every((r) => r.pausada)).toBe(true);
+    o.ahora += 20 * 24 * HORA; // menos de lo que dura la sesión
+    expect((await o.reloj()).rutinas).toBe(0);
+    const parte = todas.find((r) => r.id === "ru_parte");
+    await o.pedir("PATCH", "/api/rutinas/ru_parte", { pausada: false, version: parte.version });
+    expect((await o.reloj()).rutinas).toBe(0);
+    expect((await o.pedir("GET", "/api/rutinas")).datos.find((r) => r.id === "ru_parte").proxima).toBeGreaterThan(o.ahora);
+    o.ahora += 24 * HORA;
+    expect((await o.reloj()).rutinas).toBe(1);
+  });
+});

@@ -1,6 +1,6 @@
 # Oficina Juancito Ads — plano (borrador para decidir)
 
-> Estado: **propuesta**. Nada de esto está construido. Lo marcado «POR DECIDIR» espera la respuesta de Juan.
+> Estado: **construido** (fases 1 a 7), sin publicar. Qué está probado y qué no, en el `README.md`. Lo decidido, en el §10.
 > Fecha: 2026-12-29.
 
 ## 1. Qué es y qué no es
@@ -155,3 +155,24 @@ Nada se despliega sin tu sí.
 - **La vista es 3D desde la primera versión**, armada con piezas desde los datos; los detalles se pulen después.
 - **La cantidad de agentes y el mapa los propone Claude, justificados:** ver `docs/mapa.html` (12 agentes, 6 encendidos
   al arrancar). Pendiente del sí de Juan.
+
+## 11. Lo que cambió al construirlo (2026-12-29)
+
+- **Solo el Supervisor corre por API.** El motor `api` vive dentro del Worker y hoy no puede leer el calendario
+  (necesitaría su propia conexión). Por eso Programación y Métricas quedaron con sesión de Claude.
+- **La llave del conector va en la dirección** (`/mcp/k/ofi_…`): los conectores personalizados de Claude no dejan
+  poner cabeceras. OAuth queda para después.
+- **Los puentes no son una tabla todavía**: qué conectores usa cada agente está escrito en su campo «herramientas» y en
+  el prompt que crea su tarea en Claude.
+- **Las tareas programadas de fábrica nacen en pausa** (18), ancladas al día fijo de cada cliente.
+- **Señales** (`POST /api/senales`): la puerta para que el calendario avise «falló una publicación» o «el cliente
+  pidió cambios». La puerta está; el calendario aún no la llama.
+
+## 12. Lo que sigue
+
+1. Publicar (dos secretos en GitHub y los del Worker): `docs/DESPLEGAR.md`.
+2. Montar las cinco tareas programadas en claude.ai con los prompts de Ajustes → Claude: `docs/CLAUDE.md`.
+3. Probar un despertar real y un turno real de un agente contra el calendario.
+4. En el calendario: el aviso saliente hacia `/api/senales`.
+5. Después: que el motor `api` pueda leer el calendario; los puentes como tabla; OAuth; agentes que conversan; que un
+   cliente conecte su empresa.

@@ -183,8 +183,8 @@ export function crearEscena(contenedor, { alSeleccionar } = {}) {
     cam.actualizar();
     if (modelo && !quieto()) animar(modelo.animables, reloj.getElapsedTime());
     const px = cam.pixelesPorUnidad();
-    raiz.classList.toggle("esc-sin-clientes", px < 30);
-    raiz.classList.toggle("esc-sin-agentes", px < 17);
+    raiz.classList.toggle("esc-sin-clientes", px < 22);
+    raiz.classList.toggle("esc-sin-agentes", px < 15);
     renderer.render(escena, cam.camara);
     rotulos.render(escena, cam.camara);
     const ahora = performance.now();

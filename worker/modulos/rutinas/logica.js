@@ -8,7 +8,7 @@ import { Rechazo } from "../../nucleo/respuesta.js";
 export const rutinas = crearCrud({ tabla: "rutinas", prefijo: "ru", campos: CAMPOS.rutinas, nombre: "Esa tarea programada", orden: "titulo" });
 
 function conHorario(ctx, d) {
-  if (!("cuando" in d)) return {};
+  if (!("cuando" in d)) return d.pausada === false ? { proxima: null } : {};
   try { d.cuando = validarCuando(d.cuando); } catch (e) { throw new Rechazo(400, `«Cuándo»: ${e.message}`, { campo: "cuando" }); }
   return { proxima: proxima(d.cuando, ctx.ahora) };
 }
@@ -25,6 +25,9 @@ export async function proximaVisita(ctx, agenteId) {
 }
 /** El reloj: cada rutina vencida deja UNA tarea y avanza. Si la oficina estuvo caída, se hace una vez, no veinte. */
 export async function reloj(db, ahora) {
+  // Una rutina sin hora siguiente (recién sembrada, o reactivada) la recibe aquí. No se escribe en vano: primero se mira.
+  const sin = await db.prepare("SELECT id, cuando FROM rutinas WHERE pausada = 0 AND proxima IS NULL LIMIT 20").all();
+  for (const r of sin.results) await db.prepare("UPDATE rutinas SET proxima = ? WHERE id = ? AND proxima IS NULL").bind(proxima(JSON.parse(r.cuando), ahora), r.id).run();
   const { results } = await db
     .prepare(`SELECT r.* FROM rutinas r JOIN agentes a ON a.id = r.agente_id JOIN grupos g ON g.id = a.grupo_id
       WHERE r.pausada = 0 AND r.proxima IS NOT NULL AND r.proxima <= ? AND a.activo = 1 AND g.activo = 1 ORDER BY r.proxima LIMIT 20`)
