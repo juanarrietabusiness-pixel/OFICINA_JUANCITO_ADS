@@ -29,6 +29,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .boton { min-height: var(--tap); padding: 0 var(--sp4); border-radius: var(--r-sm); border: 1px solid var(--lin); background: var(--sup2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .boton:disabled { opacity: 1; color: var(--dim); border-style: dashed; cursor: default; }
+a.boton { color: var(--tx); text-decoration: none; }
 .boton.pri { background: var(--azul); border-color: var(--azul); color: #04111f; font-weight: 600; }
 .boton.oro { background: var(--oro); border-color: var(--oro); color: #1b1300; font-weight: 600; }
 .boton.rojo { color: var(--rojo); border-color: rgba(255, 122, 112, .5); }

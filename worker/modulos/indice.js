@@ -11,9 +11,11 @@ import tareas from "./tareas/indice.js";
 import aprobaciones from "./aprobaciones/indice.js";
 import despertar from "./despertar/indice.js";
 import chat from "./chat/indice.js";
+import mando from "./mando/indice.js";
+import sala from "./sala/indice.js";
 import llaves from "./llaves/indice.js";
 import motores from "./motores/indice.js";
 import senales from "./senales/indice.js";
 import guia from "./guia/indice.js";
 
-export const MODULOS = [espacio, oficina, islas, clientes, grupos, agentes, rutinas, tareas, aprobaciones, despertar, chat, llaves, motores, senales, guia];
+export const MODULOS = [espacio, oficina, islas, clientes, grupos, agentes, rutinas, tareas, aprobaciones, despertar, mando, chat, sala, llaves, motores, senales, guia];

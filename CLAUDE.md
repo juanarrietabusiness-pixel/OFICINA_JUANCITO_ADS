@@ -38,8 +38,8 @@ tests/             Pruebas en Node con una D1 de mentira (tests/ayudas/d1.js)
    (`texto_del_agente`). Ninguna herramienta de agente aprueba, publica, paga ni borra.
 8. **Decidir un borrador (sí/no) es solo de la persona, en el panel.** No hay herramienta MCP para eso, a propósito.
 9. **Despertar nunca se reintenta** (cada disparo abre otra sesión). Por regla no lleva datos: el
-   trabajo se lee al entrar. Solo el chat manda datos (el cliente y el pedido que escribió la persona), y ese pedido no
-   entra también en la cola: se haría dos veces.
+   trabajo se lee al entrar. Un pedido del mando o del chat sí viaja en el disparo, con una clave de un solo pedido: el
+   hilo entrega con ella. Una tarea con `disparo` pendiente no sale en `mi_turno`: se haría dos veces.
 10. **Ninguna clave en el navegador ni en el repositorio.** Las llaves de la oficina se enseñan una vez y se guarda su
     huella; la llave de disparo de Claude se guarda cifrada.
 11. **Un rechazo es una respuesta**: dice qué pasó y qué hacer en su lugar. Nada se corta en silencio.
@@ -48,10 +48,11 @@ tests/             Pruebas en Node con una D1 de mentira (tests/ayudas/d1.js)
 ## Cómo sumar…
 
 - **Un módulo:** su carpeta en `worker/modulos/` con `indice.js` y `logica.js`, y una línea en `worker/modulos/indice.js`.
-- **Una herramienta MCP:** en `worker/modulos/mcp/agente.js` o `dueno.js`, con una descripción que diga cuándo usarla y
+- **Una herramienta MCP:** en `worker/modulos/mcp/` (`agente.js`, `dueno.js`, `mando.js`, `sala.js`), con una descripción que diga cuándo usarla y
   cuándo no, y una respuesta con `nota` y `que_sigue`.
 - **Una situación que despierta:** una fila en `reglas_despertar` (migración nueva) y quien la dispara llama a
   `despertarPorRegla`.
+- **Quien abra un hilo con un pedido** llama a `lanzar` de `mando/logica.js`: ahí están el freno, la clave y el no repetir.
 - **Una vista:** un archivo en `src/vistas/` y una línea en `VISTAS` de `src/App.jsx`.
 
 ## Interfaz

@@ -41,6 +41,7 @@ Está en Ajustes → Despertar, como interruptores. De fábrica:
 | Situación | ¿Despierta? |
 |---|---|
 | Le escribes a un agente en su chat: abre un hilo por mensaje, con el cliente y el pedido dentro | Sí |
+| Llega una orden al mando, o la hora de una tarea programada de la oficina | Sí, un hilo por pedido |
 | Pulsas «Hazlo ahora» o «Despertar ahora» | Sí |
 | Dices sí a algo que no puede esperar a su próxima visita (marcas «urgente», o su fecha límite cae antes) | Sí |
 | Dices sí a algo sin prisa | No: lo ve al entrar |
@@ -57,9 +58,9 @@ reintenta un disparo fallido (cada disparo abre otra sesión).
 Las dos señales («falló una publicación», «el cliente pidió cambios») necesitan que el calendario avise a la oficina
 (`POST /api/senales`). **Eso todavía no existe en el calendario**: es un cambio pequeño allá, pendiente.
 
-El chat es la excepción a lo de la sesión que trabaja y a los diez minutos: cada mensaje es otro pedido y abre su propio
-hilo. Ese pedido viaja en el disparo, no entra en la cola y **su resultado queda en el hilo y en el calendario**: no
-vuelve solo a la oficina. Claude admite 30 disparos por hora por tarea. Una tarea en pausa en Claude rechaza el
+El mando y el chat son la excepción a lo de la sesión que trabaja y a los diez minutos: cada pedido abre su propio hilo.
+El pedido viaja en el disparo con una clave, y el hilo devuelve su resultado a la oficina con ella
+([`MANDO.md`](MANDO.md)). Claude admite 30 disparos por hora por tarea. Una tarea en pausa en Claude rechaza el
 disparo, y el chat lo dice.
 
 ## Montarlo, paso a paso

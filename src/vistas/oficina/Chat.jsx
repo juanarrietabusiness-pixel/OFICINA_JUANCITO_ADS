@@ -17,7 +17,7 @@ export default function Chat({ agente, clientes, alCerrar }) {
   useEffect(() => { traer(); }, [agente.id]);
   useEffect(() => { fin.current?.scrollIntoView({ block: "end" }); }, [d?.mensajes.length]);
 
-  const enCamino = !!d?.mensajes.some((m) => m.estado === "enviando");
+  const enCamino = !!d?.mensajes.some((m) => m.estado === "enviando" || m.pedido === "curso");
   useEffect(() => { if (!enCamino) return; const t = setInterval(traer, 5000); return () => clearInterval(t); }, [enCamino, agente.id]);
 
   const suyos = clientes.filter((c) => atiende(agente, c));
@@ -51,7 +51,7 @@ export default function Chat({ agente, clientes, alCerrar }) {
         <p className="mini dim" role="status">{sobran > 0 ? `Le sobran ${sobran} letras (máximo ${tope}).` : pista}</p>
         <BotonAccion clase="pri" ocupado={porApi ? "Contestando…" : "Abriendo el hilo…"} disabled={!d || !!d.aviso || !texto.trim() || sobran > 0} alError={(e) => setError(e.message)} hacer={enviar}>Enviar</BotonAccion>
       </form>}>
-      <p className="chico dim">{porApi ? "Contesta aquí mismo con la IA por API. Lee y resume la oficina; no toca el calendario." : "Cada mensaje abre un hilo nuevo en Claude, y ahí trabaja. Para seguir hablando de ese pedido, entra a su hilo."}</p>
+      <p className="chico dim">{porApi ? "Contesta aquí mismo con la IA por API. Lee y resume la oficina; no toca el calendario." : "Cada mensaje abre un hilo nuevo en Claude, y ahí trabaja. Lo que entregue vuelve aquí. Para seguir hablando de ese pedido, entra a su hilo o al Mando."}</p>
       {!d && !error && <p className="dim">Trayendo la conversación…</p>}
       {d && !d.mensajes.length && <p className="dim">Todavía no le has escrito.</p>}
       <div className="chat" role="log" aria-label={`Mensajes con ${agente.nombre}`}>

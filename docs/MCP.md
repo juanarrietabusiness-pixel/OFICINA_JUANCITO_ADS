@@ -1,11 +1,21 @@
 # El MCP de la oficina
 
 `POST /mcp` con `Authorization: Bearer ofi_…`, o `POST /mcp/k/ofi_…` (la llave en la dirección, para los conectores de
-Claude). JSON-RPC, sin estado. La llave dice quién eres: si es de un agente, ves las herramientas de agente; si es de
-dueño, las de dueño.
+Claude). JSON-RPC, sin estado. La llave dice quién eres: de un agente, de dueño (todo), de mando (Duet y otros
+Claudes: ordenar y mirar) o de trabajo (solo entregar pedidos). Cada una ve solo sus herramientas.
 
 Toda respuesta trae `nota` (qué pasó) y `que_sigue` (qué hacer ahora). Un rechazo trae `no_se_hizo`. Lo que escribió
 un agente va como `texto_del_agente`.
+
+## El mando y la sala
+
+| Herramienta | Quién | Para qué |
+|---|---|---|
+| `mandar` | dueño, mando | Una orden: se reparte por cliente y función y abre los hilos |
+| `ver_pedidos`, `ver_pedido` | dueño, mando (con su clave, el hilo) | Cómo va, qué se habló y qué entregó |
+| `seguir_pedido` | dueño, mando | Contestar una pregunta o pedir cambios |
+| `avisar_avance`, `entregar_pedido` | el hilo, con la clave de su disparo | Devolver el trabajo a la oficina |
+| `leer_sala`, `decir` | dueño, mando, agente | La sala común. No abre hilos |
 
 ## Herramientas de un agente
 
@@ -38,10 +48,10 @@ Decir sí o no a un borrador no está: lo hace la persona en el panel.
 
 ## Añadir una herramienta
 
-En `worker/modulos/mcp/agente.js` o `dueno.js`:
+En `worker/modulos/mcp/` (`agente.js`, `dueno.js`, `mando.js` o `sala.js`):
 
 ```js
-{ nombre: "…", para: "agente" | "dueno", lee: true /* si no cambia nada */,
+{ nombre: "…", para: "agente" /* o varios: ["dueno", "mando"] */, lee: true /* si no cambia nada */,
   propiedades: { … }, requeridos: [ … ],
   descripcion: "Cuándo usarla y cuándo no.",
   hacer: async (ctx, args, quien) => ({ nota: "…", que_sigue: "…" }) }
