@@ -21,6 +21,7 @@ cuándo despertar una sesión y cuándo esperar.
 | Tareas, tareas programadas y la semana | Hecho y probado |
 | MCP de la oficina (agentes y dueño) | Hecho y probado contra el Worker local |
 | Aprobaciones y despertar, con reglas como dato | Hecho; el disparo real a Claude **no se ha probado** |
+| Chat con cada agente: el mensaje abre un hilo con el cliente y el pedido | Hecho; el disparo real a Claude **no se ha probado** |
 | IA por API (Meta Muse o Claude por API) | Hecho; **no se ha probado** contra el servicio real |
 | Prompts para Claude en Chrome | Hecho; no se han corrido en claude.ai |
 | Publicada en Cloudflare | **No.** Falta tu sí y dos secretos (ver DESPLEGAR) |

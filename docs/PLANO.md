@@ -31,8 +31,8 @@ nuevo (POR DECIDIR: si existe ese permiso).
    cuenta en el calendario.
 4. **Despertar a un Claude ya está resuelto en Chatman:** se dispara por API una tarea programada de Claude Code
    (`POST …/v1/claude_code/routines/<id>/fire`, con una llave por tarea que hoy se genera a mano en
-   claude.ai/code/routines). El disparo no lleva datos: el trabajo se lee al entrar, por MCP. Nunca se reintenta,
-   porque cada llamada abre otra sesión. La API está en prueba y puede cambiar.
+   claude.ai/code/routines). El disparo no lleva datos: el trabajo se lee al entrar, por MCP (salvo el chat, §11). Nunca se
+   reintenta, porque cada llamada abre otra sesión. La API está en prueba y puede cambiar.
 5. **Las tareas programadas de Claude corren como mucho cada hora** y gastan del plan. Treinta agentes cada hora no es
    viable; por eso el horario y el motor de cada agente son datos que tú eliges.
 6. **Agents Office tiene 30 agentes** (no 35) en seis departamentos, fijos en el código, y solo 3 rutinas de fábrica.
@@ -167,6 +167,9 @@ Nada se despliega sin tu sí.
 - **Las tareas programadas de fábrica nacen en pausa** (18), ancladas al día fijo de cada cliente.
 - **Señales** (`POST /api/senales`): la puerta para que el calendario avise «falló una publicación» o «el cliente
   pidió cambios». La puerta está; el calendario aún no la llama.
+- **El chat con cada agente** (0070): escribirle a un agente dispara su tarea programada con el cliente y el pedido
+  dentro, y se guarda el enlace del hilo que se abrió. No pasa por la cola ni por la espera de diez minutos: cada mensaje
+  es otro pedido. El mismo envío repetido no dispara dos veces. Con un agente por API, contesta ahí mismo.
 
 ## 12. Lo que sigue
 

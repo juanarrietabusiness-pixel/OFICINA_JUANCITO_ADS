@@ -93,8 +93,23 @@ export const CAMPOS = {
     para: { tipo: "fecha", nombre: "Arranca el" },
     limite: { tipo: "fecha", nombre: "Fecha límite" },
   },
+  mensajes: {
+    texto: { tipo: "largo", nombre: "Tu pedido", max: 3000, requerido: true },
+    cliente_id: { tipo: "ref", nombre: "Cliente", tabla: "clientes", vacio: "Sin cliente" },
+  },
 };
 
+const plano = (s) => ` ${String(s || "").normalize("NFD").replace(/[\u0300-\u036f'’´`]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
+const SOBRA = / (panama|pty|service) $/;
+/** Qué cliente nombra un texto, o null si ninguno o más de uno. «D'CASA» vale por «D'CASA Panamá». */
+export function clienteNombrado(texto, clientes) {
+  const t = plano(texto);
+  const hay = clientes.filter((c) => [c.nombre, c.calendario_ref].some((n) => {
+    const p = plano(n);
+    return p.trim() && (t.includes(p) || t.includes(p.replace(SOBRA, " ")));
+  }));
+  return hay.length === 1 ? hay[0] : null;
+}
 /** ¿Este agente atiende a este cliente? La regla única, para el servidor y la pantalla. */
 export function atiende(agente, cliente) {
   if (!agente || !cliente || !cliente.activo) return false;

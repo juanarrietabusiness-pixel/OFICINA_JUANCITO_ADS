@@ -1,12 +1,15 @@
 // Lo elegido en la oficina: un agente, una isla, un cliente o un grupo, con sus interruptores a mano.
+import { useState } from "react";
 import { atiende } from "../../../compartido/campos.js";
 import { api } from "../../nucleo/api.js";
 import { BotonAccion, Interruptor, avisar } from "../../nucleo/piezas.jsx";
+import Chat from "./Chat.jsx";
 
 const TITULOS = { agente: "Agente", isla: "Isla", cliente: "Cliente", grupo: "Grupo" };
 const TABLAS = { agente: "agentes", isla: "islas", cliente: "clientes", grupo: "grupos" };
 
 export default function Ficha({ tipo, cosa, oficina, recargar, ir, alCerrar, alEditar, alSeleccionar }) {
+  const [chat, setChat] = useState(false);
   const pon = (datos) => api("PATCH", `/api/${TABLAS[tipo]}/${cosa.id}`, { ...datos, version: cosa.version }).then(recargar).catch((e) => avisar(e.message));
   const grupo = tipo === "agente" && oficina.grupos.find((g) => g.id === cosa.grupo_id);
   return (
@@ -20,6 +23,8 @@ export default function Ficha({ tipo, cosa, oficina, recargar, ir, alCerrar, alE
         <p className="chico"><b>{cosa.puesto}</b></p>
         {cosa.hace && <p className="chico dim">{cosa.hace}</p>}
         <div className="fila"><span className="et" style={{ color: grupo?.color }}>{grupo?.nombre}</span><span className={`et ${cosa.motor === "api" ? "verde" : "azul"}`}>{cosa.motor === "api" ? "IA por API" : "Sesión de Claude"}</span>{cosa.lider && <span className="et oro">Lidera</span>}</div>
+        <button type="button" className="boton pri" onClick={() => setChat(true)}>Escribirle a {cosa.nombre}</button>
+        {chat && <Chat key={cosa.id} agente={cosa} clientes={oficina.clientes} alCerrar={() => setChat(false)} />}
         <div className="tarj">
           <Interruptor valor={cosa.activo} alCambiar={(v) => pon({ activo: v })}>Encendido<span className="mini dim" style={{ display: "block" }}>Apagado no recibe tareas ni corre sus tareas programadas.</span></Interruptor>
           <Interruptor valor={cosa.visible} alCambiar={(v) => pon({ visible: v })}>Se ve en la oficina</Interruptor>
@@ -31,7 +36,7 @@ export default function Ficha({ tipo, cosa, oficina, recargar, ir, alCerrar, alE
         </div>
         <p className="chico dim">En cola: {cosa.cuenta?.cola || 0} · en curso: {cosa.cuenta?.curso || 0} · esperan tu sí: {cosa.cuenta?.espera_ok || 0} · fallaron: {cosa.cuenta?.fallida || 0}</p>
         <div className="fila">
-          <button type="button" className="boton pri" onClick={alEditar}>Cambiar</button>
+          <button type="button" className="boton" onClick={alEditar}>Cambiar</button>
           <button type="button" className="boton" onClick={() => ir("tareas")}>Sus tareas</button>
           {cosa.motor === "visita" && <BotonAccion ocupado="Despertando…" hacer={async () => { const r = await api("POST", `/api/despertar/agente/${cosa.id}/ahora`); avisar(r.desperto ? `Se abrió una sesión de ${cosa.nombre}.` : `No se despertó: ${r.porque}`); }}>Despertar ahora</BotonAccion>}
         </div>

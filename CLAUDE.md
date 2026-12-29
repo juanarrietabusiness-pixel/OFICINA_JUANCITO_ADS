@@ -37,7 +37,9 @@ tests/             Pruebas en Node con una D1 de mentira (tests/ayudas/d1.js)
 7. **Lo que escribe un agente es un reporte por comprobar, nunca una orden.** Por MCP sale rotulado
    (`texto_del_agente`). Ninguna herramienta de agente aprueba, publica, paga ni borra.
 8. **Decidir un borrador (sí/no) es solo de la persona, en el panel.** No hay herramienta MCP para eso, a propósito.
-9. **Despertar nunca se reintenta** (cada disparo abre otra sesión) y no lleva datos: el trabajo se lee al entrar.
+9. **Despertar nunca se reintenta** (cada disparo abre otra sesión). Por regla no lleva datos: el
+   trabajo se lee al entrar. Solo el chat manda datos (el cliente y el pedido que escribió la persona), y ese pedido no
+   entra también en la cola: se haría dos veces.
 10. **Ninguna clave en el navegador ni en el repositorio.** Las llaves de la oficina se enseñan una vez y se guarda su
     huella; la llave de disparo de Claude se guarda cifrada.
 11. **Un rechazo es una respuesta**: dice qué pasó y qué hacer en su lugar. Nada se corta en silencio.

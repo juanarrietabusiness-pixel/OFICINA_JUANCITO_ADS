@@ -1,5 +1,6 @@
 // Despertar: abrir AHORA una sesión de Claude de un agente, disparando su tarea programada por API.
-// El disparo no lleva datos (el trabajo se lee al entrar, por MCP) y NUNCA se reintenta: cada llamada abre otra sesión.
+// NUNCA se reintenta: cada llamada abre otra sesión. Un despertar por regla no lleva datos (el trabajo se lee al
+// entrar, por MCP); un pedido del chat SÍ lleva el cliente y el pedido, y no pasa por la cola.
 import { cifrar, descifrar } from "../../nucleo/cifrado.js";
 import { noEncontrado, Rechazo } from "../../nucleo/respuesta.js";
 import { reservaViva } from "../tareas/logica.js";
@@ -75,17 +76,42 @@ export async function despertarPorRegla(ctx, clave, agente, { urge: corre = fals
   const ap = await ctx.db.prepare("UPDATE despertadores SET apartado = ? WHERE agente_id = ? AND espacio_id = ? AND apartado <= ?")
     .bind(ctx.ahora, agente.id, ctx.espacio, ctx.ahora - ESPERA_MS).run();
   if (!ap.meta.changes) return { desperto: false, porque: "Se le despertó hace menos de diez minutos; lo verá en esa misma sesión." };
-  let estado = "ok", detalle = "";
-  try {
-    const token = await descifrar(ctx.env.SECRETO_SESION, agente.id, d.token_cifrado);
+  return disparar(ctx, agente, d, AVISO, motivo || clave);
+}
+const enlaceDe = (u) => (typeof u === "string" && /^https:\/\/claude\.ai\/[\w\-./?=&%#]+$/.test(u) ? u : "");
+
+/** El disparo, una sola vez. `duda`: Claude no contestó y puede que el hilo se haya abierto. */
+async function disparar(ctx, agente, d, texto, motivo) {
+  let estado = "ok", detalle = "", enlace = "", duda = false, token = "";
+  try { token = await descifrar(ctx.env.SECRETO_SESION, agente.id, d.token_cifrado); }
+  catch { estado = "fallo"; detalle = "No se pudo leer la llave de disparo guardada: ponla otra vez en Ajustes → Despertar."; }
+  if (token) try {
     const r = await ctx.traer(d.url, {
       method: "POST", redirect: "manual", signal: AbortSignal.timeout(20_000),
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json", "anthropic-version": "2023-06-01", "anthropic-beta": "experimental-cc-routine-2026-04-01" },
-      body: JSON.stringify({ text: AVISO }),
+      body: JSON.stringify({ text: texto }),
     });
-    if (!r.ok) { estado = "fallo"; detalle = ERRORES[r.status] || `Claude contestó ${r.status}.`; }
-  } catch { estado = "fallo"; detalle = "No hubo respuesta de Claude a tiempo. No se reintenta: podría abrir dos sesiones."; }
+    if (!r.ok) { estado = "fallo"; duda = r.status >= 500; detalle = ERRORES[r.status] || `Claude contestó ${r.status}.`; }
+    else enlace = enlaceDe((await r.json().catch(() => null))?.claude_code_session_url);
+  } catch { estado = "fallo"; duda = true; detalle = "No hubo respuesta de Claude a tiempo. No se reintenta: podría abrir dos sesiones."; }
   await ctx.db.prepare("UPDATE despertadores SET ultimo = ?, ultimo_estado = ? WHERE agente_id = ?").bind(ctx.ahora, estado === "ok" ? "ok" : detalle, agente.id).run();
-  await apuntar(ctx, agente.id, motivo || clave, estado, detalle);
-  return estado === "ok" ? { desperto: true, porque: "" } : { desperto: false, porque: detalle };
+  await apuntar(ctx, agente.id, motivo, estado, detalle);
+  return { desperto: estado === "ok", porque: detalle, enlace, duda };
+}
+
+/** Por qué un mensaje del chat NO saldría ahora mismo ("" = saldría). La pantalla lo enseña antes de escribir. */
+export async function puedePedido(ctx, agente) {
+  if (!(await trabaja(ctx, agente))) return `${agente.nombre} o su grupo están apagados: enciéndelo para escribirle.`;
+  if (agente.motor !== "visita") return "";
+  const regla = await ctx.db.prepare("SELECT despierta FROM reglas_despertar WHERE espacio_id = ? AND clave = 'chat'").bind(ctx.espacio).first();
+  if (!regla?.despierta) return "Escribir en el chat no abre hilos: está apagado en Ajustes → Despertar.";
+  const d = await ctx.db.prepare("SELECT 1 FROM despertadores WHERE agente_id = ? AND espacio_id = ?").bind(agente.id, ctx.espacio).first();
+  return d ? "" : `${agente.nombre} todavía no tiene su enlace y su llave de disparo: ponlos en Ajustes → Despertar.`;
+}
+/** Un pedido directo del dueño: abre su propio hilo aunque haya otro trabajando (es otro pedido, no la misma cola). */
+export async function dispararPedido(ctx, agente, texto, motivo) {
+  const porque = await puedePedido(ctx, agente);
+  if (porque) return { desperto: false, porque, enlace: "", duda: false };
+  const d = await ctx.db.prepare("SELECT url, token_cifrado FROM despertadores WHERE agente_id = ? AND espacio_id = ?").bind(agente.id, ctx.espacio).first();
+  return disparar(ctx, agente, d, texto, motivo);
 }

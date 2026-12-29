@@ -6,6 +6,7 @@ import { grupos } from "../grupos/logica.js";
 import { abiertasDe } from "../tareas/logica.js";
 import { rutinasDe } from "../rutinas/logica.js";
 import { borrarDeAgente } from "../llaves/logica.js";
+import { borrarDeAgente as borrarChat } from "../chat/logica.js";
 import { quitarDespertador } from "../despertar/logica.js";
 
 async function conGrupo(ctx, d) {
@@ -32,6 +33,7 @@ export default {
       if (t || r) throw new Rechazo(409, `«${a.nombre}» tiene ${t} tarea${t === 1 ? "" : "s"} sin terminar y ${r} tarea${r === 1 ? "" : "s"} programada${r === 1 ? "" : "s"}. Pásalas a otro agente o bórralas primero; si solo quieres que no trabaje, apágalo.`);
       await borrarDeAgente(ctx, p.id);
       await quitarDespertador(ctx, p.id);
+      await borrarChat(ctx, p.id);
       await agentes.borrar(ctx, p.id);
       await anotar(ctx, "agente", `Borró al agente «${a.nombre}»`, p.id);
       return { ok: true };

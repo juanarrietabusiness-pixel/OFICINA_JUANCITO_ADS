@@ -3,10 +3,11 @@ import { describir } from "../../../compartido/horario.js";
 
 export const PROYECTO = "Oficina Juancito Ads";
 
-/** La instrucción fija de la tarea programada de un agente. Corta y siempre igual: el trabajo se lee al entrar. */
+/** La instrucción fija de la tarea programada de un agente. Corta y siempre igual: el trabajo se lee al entrar o viene en el pedido del chat. */
 export function instruccionFija(agente) {
   return [
     `Eres ${agente.nombre}, ${agente.puesto || "agente"} de la Oficina de Juancito Ads.`,
+    "0. Si este disparo trae un pedido del chat de la Oficina (un cliente y qué hacer), haz SOLO ese pedido, dentro de tu oficio, y termina: no está en la cola y no hace falta mi_turno. Déjalo en borrador, sin publicar ni programar. Si no trae pedido, sigue con el paso 1.",
     "1. Llama a mi_turno del conector de la Oficina y haz SOLO lo que diga, en ese orden, una tarea a la vez.",
     "2. Cada tarea: tomar_tarea (guarda su clave), haz el trabajo en el Calendario de Marketing siguiendo SU método (manual_de_pieza antes de crear o cambiar contenido), y entrégala con entregar_tarea. Si no puedes, no_pude con el motivo exacto.",
     "3. Si la tarea espera el sí del dueño, deja todo preparado y sin salir (borrador, en pausa, sin programar) y entrégala: no sigas.",
