@@ -89,3 +89,11 @@ label.campo { display: grid; gap: 6px; font-size: var(--fs-sm); color: var(--dim
 }
 @media (min-width: 901px) { .nav-abajo { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.chat { display: grid; gap: var(--sp3); }
+.burbuja { display: grid; gap: 6px; justify-items: start; justify-self: start; max-width: 88%; padding: var(--sp3); border-radius: var(--r); background: var(--sup3); }
+.burbuja.mia { justify-self: end; background: var(--azul-suave); }
+.burbuja .boton { min-height: var(--tap); text-decoration: none; color: var(--tx); }
+.chat-texto { white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-escribir { width: 100%; display: grid; gap: var(--sp2); }
+.chat-escribir .campo textarea { min-height: 76px; max-height: 30dvh; }

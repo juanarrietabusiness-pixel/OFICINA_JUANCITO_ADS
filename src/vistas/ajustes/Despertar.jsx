@@ -16,7 +16,7 @@ export default function Despertar({ oficina }) {
     <>
       <div className="tarj">
         <h3>Qué situaciones despiertan una sesión</h3>
-        <p className="chico dim">Despertar abre una sesión nueva de Claude al momento. Lo que no despierta, lo ve el agente en su próxima visita. Nunca se despierta encima de una sesión que ya trabaja, ni dos veces en diez minutos.</p>
+        <p className="chico dim">Despertar abre una sesión nueva de Claude al momento. Lo que no despierta, lo ve el agente en su próxima visita. Nunca se despierta encima de una sesión que ya trabaja, ni dos veces en diez minutos. El chat es aparte: cada mensaje tuyo es otro pedido y abre su propio hilo.</p>
         {d.reglas.map((r) => (
           <Interruptor key={r.clave} valor={r.despierta} alCambiar={(v) => api("PATCH", `/api/despertar/reglas/${r.clave}`, { despierta: v }).then(traer).catch((e) => avisar(e.message))}>
             {r.titulo}{r.solo_si_urge && <span className="mini dim" style={{ display: "block" }}>Solo si esperar a su próxima visita llega tarde.</span>}

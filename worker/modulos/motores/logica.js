@@ -67,6 +67,14 @@ async function contexto(ctx) {
   const L = { cola: "en cola", curso: "en curso", espera_ok: "espera el sí del dueño", fallida: "falló", programada: "programada", hecha: "hecha", cancelada: "cancelada" };
   return filas.map((f) => `- [${L[f.estado] || f.estado}] ${f.agente}: ${f.titulo}${f.error ? ` (error: ${f.error.slice(0, 120)})` : ""}`).join("\n") || "(no hay tareas)";
 }
+/** Contesta en el chat un agente que trabaja por API. Lo hablado antes va como dato, para seguir el hilo. */
+export async function conversar(ctx, agente, { texto, cliente, previos }) {
+  const antes = previos.map((m) => `${m.de === "dueno" ? "Dueño" : agente.nombre}: ${m.texto.slice(0, 1000)}`).join("\n");
+  return preguntar(ctx, {
+    sistema: sistemaDe(agente), agente_id: agente.id,
+    mensaje: `${cliente ? `Cliente: ${cliente}\n` : ""}${texto}\n\n<lo_hablado_antes>\n${antes || "(nada)"}\n</lo_hablado_antes>\n\n<estado_de_la_oficina>\n${await contexto(ctx)}\n</estado_de_la_oficina>`,
+  });
+}
 /** Corre UNA tarea por API de punta a punta: la toma, pregunta al modelo y la entrega (o la deja esperando tu sí). */
 export async function correr(ctx, tareaId, agente) {
   const { clave, tarea } = await T.tomar(ctx, agente.id, tareaId);
