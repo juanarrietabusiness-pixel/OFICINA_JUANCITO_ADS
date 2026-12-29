@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La ruta de una tarea</title>
+<style>
+  body{margin:0;background:#070B14;color:#E9EEF7;font:16px/1.45 system-ui,sans-serif}
+  main{max-width:860px;margin:0 auto;padding:24px 16px 56px}
+  h1{font-size:24px;margin:0 0 4px} p{color:#9FB0C8;margin:4px 0 18px}
+  .carriles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;text-align:center;margin-bottom:8px}
+  .carriles span{padding:6px 2px;border-radius:8px}
+  .tu{background:rgba(245,176,65,.16);color:#F5B041}.of{background:rgba(91,214,160,.16);color:#5BD6A0}
+  .cl{background:rgba(59,155,255,.16);color:#8CC4FF}.ca{background:rgba(183,156,255,.16);color:#C9B8FF}
+  .paso{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0}
+  .caja{border-radius:12px;padding:10px 12px;font-size:14px;border:1px solid}
+  .caja,.carriles span{min-width:0;overflow-wrap:anywhere}
+  .cadena{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+  .caja b{display:block;font-size:12px;margin-bottom:2px}
+  .caja.tu{border-color:#F5B041}.caja.of{border-color:#5BD6A0}.caja.cl{border-color:#3B9BFF}.caja.ca{border-color:#B79CFF}
+  .c1{grid-column:1}.c2{grid-column:2}.c3{grid-column:3}.c4{grid-column:4}
+  .flecha{text-align:center;color:#9FB0C8;font-size:18px;line-height:1;margin:3px 0}
+  .dos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+  .rama{border:1px dashed rgba(140,170,220,.4);border-radius:12px;padding:10px 12px;font-size:14px}
+  .rama b{color:#F5B041}
+  h2{font-size:18px;margin:32px 0 6px}
+  @media(max-width:640px){.caja{font-size:13px;padding:8px}.carriles{font-size:10px}}
+</style></head><body><main>
+<h1>La ruta de una tarea</h1>
+<p>Ejemplo: los textos de la semana de D'CASA. Se lee de arriba hacia abajo. Cada columna es quién actúa.</p>
+
+<div class="carriles"><span class="tu">Tú</span><span class="of">Oficina</span><span class="cl">Sesión de Claude (el agente)</span><span class="ca">Calendario</span></div>
+
+<div class="paso"><div class="caja of c2"><b>1 · Lunes 9:10</b>La tarea programada «Textos de D'CASA» deja una tarea en la cola del REDACTOR.</div></div>
+<div class="flecha">↓</div>
+<div class="paso"><div class="caja cl c3"><b>2 · A su hora</b>La sesión del REDACTOR entra y pregunta a la oficina: «¿qué me toca?» (mi_turno).</div></div>
+<div class="flecha">↓</div>
+<div class="paso"><div class="caja of c2"><b>3</b>Le da la tarea y la reserva: nadie más la puede hacer a la vez.</div></div>
+<div class="flecha">↓</div>
+<div class="paso"><div class="caja cl c3"><b>4</b>Escribe los textos con el método del calendario.</div><div class="caja ca c4"><b>4</b>Guarda cada texto en la publicación, como borrador.</div></div>
+<div class="flecha">↓</div>
+<div class="paso"><div class="caja cl c3"><b>5</b>Entrega a la oficina: «quedaron 8 textos; faltan 2».</div></div>
+<div class="flecha">↓</div>
+<div class="paso"><div class="caja of c2"><b>6</b>La tarea queda en «Espera tu sí». El agente no sigue.</div></div>
+<div class="flecha">↓</div>
+<div class="paso"><div class="caja tu c1"><b>7 · Cuando quieras</b>Lees el borrador y dices sí, no o después.</div></div>
+<div class="flecha">↓ si dices sí</div>
+<div class="paso"><div class="caja of c2"><b>8 · La oficina decide</b>¿Esperar a la próxima visita del agente llega tarde?</div></div>
+<div class="dos">
+  <div class="rama"><b>No corre prisa → espera.</b><br>El agente lo ve al entrar mañana a su hora.</div>
+  <div class="rama"><b>Corre prisa → despierta.</b><br>La oficina abre una sesión del agente ahora mismo.</div>
+</div>
+<div class="flecha">↓</div>
+<div class="paso"><div class="caja cl c3"><b>9</b>El agente termina lo que faltaba.</div><div class="caja ca c4"><b>9</b>Queda listo para el siguiente paso.</div></div>
+<div class="flecha">↓</div>
+<div class="paso"><div class="caja of c2"><b>10</b>Tarea hecha. Queda en la bitácora quién la hizo.</div></div>
+
+<h2>Y la cadena entre agentes</h2>
+<p>Cada agente hace solo su parte; el calendario es donde se junta todo.</p>
+<div class="cadena">
+  <div class="caja cl"><b>ESTRATEGA</b>Plan del mes</div>
+  <div class="caja cl"><b>REDACTOR</b>Textos</div>
+  <div class="caja cl"><b>DISEÑADOR</b>Piezas</div>
+  <div class="caja cl"><b>CALIDAD</b>Revisa</div>
+  <div class="caja cl"><b>PROGRAMACIÓN</b>Programa y vigila</div>
+</div>
+<p style="margin-top:10px">Entre un agente y el siguiente siempre pasa lo mismo que arriba: entrega → tu sí → sigue. El SUPERVISOR mira todo y te deja un parte al final del día.</p>
+</main></body></html>
