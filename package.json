@@ -1,0 +1,24 @@
+{
+  "name": "oficina-juancito-ads",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:worker": "npm run build && wrangler d1 migrations apply oficina-db --local && wrangler dev",
+    "build": "vite build",
+    "test": "vitest run",
+    "verificar": "npm test && npm run build"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.0.0",
+    "vitest": "^2.1.8",
+    "wrangler": "^4.0.0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  // La oficina de agentes de Juancito Ads. Sin containers: un Worker, D1 y un reloj por minuto.
+  "name": "oficina-juancito-ads",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "assets": { "directory": "dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/mcp", "/mcp/*"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "oficina-db", "database_id": "POR_CREAR", "migrations_dir": "migraciones" }
+  ],
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": { "ESPACIO": "agencia" }
+  // Secretos (wrangler secret put, nunca aquí): SECRETO_SESION, CLAVE_ADMIN, META_API_KEY o ANTHROPIC_API_KEY, SENAL_TOKEN
+}
