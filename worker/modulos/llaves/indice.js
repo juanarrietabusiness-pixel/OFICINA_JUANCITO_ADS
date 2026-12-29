@@ -10,7 +10,7 @@ export default {
     { metodo: "POST", ruta: "/api/llaves", hacer: async (ctx, req) => {
       const d = await cuerpo(req);
       if (d.agente_id && !(await agentes.existe(ctx, d.agente_id))) throw new Rechazo(400, "Ese agente ya no existe.");
-      const l = await L.crear(ctx, { agente_id: d.agente_id || null, nombre: d.nombre });
+      const l = await L.crear(ctx, { agente_id: d.agente_id || null, nombre: d.nombre, oficio: d.oficio || "dueno" });
       await anotar(ctx, "llave", `Creó la llave «${l.nombre}»`, d.agente_id || "");
       return l;
     } },

@@ -15,11 +15,16 @@ export const PRIORIDADES = [
   { valor: "media", nombre: "Media" },
   { valor: "baja", nombre: "Baja" },
 ];
+/** El agente que reparte las órdenes del mando. No tiene tarea en Claude: usa la de cada cliente. */
+export const REPARTIDOR = "ag_repartidor";
+export const COLOR_TAREA = { curso: "azul", pregunta: "oro", espera_ok: "oro", hecha: "verde", fallida: "rojo" };
 export const ESTADOS_TAREA = {
   idea: "Idea",
   programada: "Programada",
+  espera_previa: "Espera al paso anterior",
   cola: "En cola",
   curso: "En curso",
+  pregunta: "Te pregunta",
   espera_ok: "Espera tu sí",
   hecha: "Hecha",
   fallida: "Falló",
@@ -65,6 +70,7 @@ export const CAMPOS = {
     requiere: { tipo: "opcion", nombre: "A qué clientes atiende", opciones: REQUIERE, defecto: "" },
     alcance_islas: { tipo: "lista", nombre: "Islas que atiende", tabla: "islas", vacio: "Todas las islas" },
     herramientas: { tipo: "largo", nombre: "Herramientas del calendario que usa", max: 600 },
+    palabras: { tipo: "largo", nombre: "Palabras que lo llaman (separadas por comas)", max: 400 },
     color: { tipo: "color", nombre: "Color", defecto: "#3B9BFF" },
     lider: { tipo: "bool", nombre: "Lidera su grupo", defecto: false },
     activo: { tipo: "bool", nombre: "Encendido", defecto: true },
@@ -101,14 +107,23 @@ export const CAMPOS = {
 
 const plano = (s) => ` ${String(s || "").normalize("NFD").replace(/[\u0300-\u036f'’´`]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
 const SOBRA = / (panama|pty|service) $/;
-/** Qué cliente nombra un texto, o null si ninguno o más de uno. «D'CASA» vale por «D'CASA Panamá». */
-export function clienteNombrado(texto, clientes) {
+/** Los clientes que nombra un texto. «D'CASA» vale por «D'CASA Panamá». */
+export function clientesNombrados(texto, clientes) {
   const t = plano(texto);
-  const hay = clientes.filter((c) => [c.nombre, c.calendario_ref].some((n) => {
+  return clientes.filter((c) => [c.nombre, c.calendario_ref].some((n) => {
     const p = plano(n);
     return p.trim() && (t.includes(p) || t.includes(p.replace(SOBRA, " ")));
   }));
+}
+/** Qué cliente nombra un texto, o null si ninguno o más de uno. */
+export function clienteNombrado(texto, clientes) {
+  const hay = clientesNombrados(texto, clientes);
   return hay.length === 1 ? hay[0] : null;
+}
+/** ¿Usa el texto alguna de estas palabras (separadas por comas)? Sin tildes ni mayúsculas, palabras enteras. */
+export function nombraA(texto, palabras) {
+  const t = plano(texto);
+  return String(palabras || "").split(",").some((p) => plano(p).trim() && t.includes(plano(p)));
 }
 /** ¿Este agente atiende a este cliente? La regla única, para el servidor y la pantalla. */
 export function atiende(agente, cliente) {

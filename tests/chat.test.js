@@ -18,14 +18,23 @@ async function conChat(respuesta = responde({ type: "routine_fire", claude_code_
 }
 
 describe("el chat con un agente de sesión", () => {
-  it("dispara con el cliente y el pedido, y guarda el enlace del hilo; no deja otra copia en la cola", async () => {
+  it("dispara con el cliente y el pedido, y guarda el enlace del hilo; el pedido no espera otra vez en la cola", async () => {
     const { o, salieron } = await conChat();
     const r = await o.escribir(1, { texto: "Hazme el contenido de D'CASA", cliente_id: "cl_dcasa" });
     expect(salieron.length).toBe(1);
     expect(salieron[0]).toContain("Cliente: D'CASA Panamá");
     expect(salieron[0]).toContain("Hazme el contenido de D'CASA");
     expect(r.datos.mensajes).toMatchObject([{ de: "dueno", estado: "abierto", enlace: HILO, cliente_nombre: "D'CASA Panamá" }]);
-    expect((await o.pedir("GET", "/api/tareas")).datos).toEqual([]);
+    const [t, ...mas] = (await o.pedir("GET", "/api/tareas")).datos;
+    expect([t.estado, t.disparo, t.enlace, mas.length]).toEqual(["curso", "abierto", HILO, 0]);
+  });
+  it("lo que entrega el hilo vuelve al chat", async () => {
+    const { o, salieron } = await conChat();
+    await o.escribir(1, { texto: "Hazme el contenido de D'CASA", cliente_id: "cl_dcasa" });
+    const llave = (await o.pedir("POST", "/api/llaves", { nombre: "Hilos", oficio: "trabajo" })).datos.llave;
+    const [, pedido_id] = salieron[0].match(/pedido_id: (\S+)/), [, clave] = salieron[0].match(/clave: (\S+)/);
+    expect((await o.mcp(llave, "entregar_pedido", { pedido_id, clave, como: "hecho", resultado: "Tres piezas en borrador." })).error).toBe(false);
+    expect((await o.pedir("GET", "/api/chat/ag_disenador")).datos.mensajes[1]).toMatchObject({ de: "agente", texto: "Tres piezas en borrador.", enlace: HILO });
   });
   it("el mismo envío dos veces abre UN hilo; dos pedidos distintos seguidos abren dos", async () => {
     const { o, salieron } = await conChat();

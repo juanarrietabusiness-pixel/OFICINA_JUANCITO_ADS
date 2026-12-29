@@ -21,6 +21,10 @@ export async function pendientes(ctx) {
   const f = await ctx.db.prepare("SELECT COUNT(*) AS n FROM aprobaciones WHERE espacio_id = ? AND estado = 'pendiente'").bind(ctx.espacio).first();
   return f.n;
 }
+/** El dueño pidió cambios en vez de decidir: ese borrador ya no se decide, llegará otro. */
+export async function reemplazar(ctx, tareaId) {
+  await ctx.db.prepare("UPDATE aprobaciones SET estado = 'reemplazada', decidida = ? WHERE espacio_id = ? AND tarea_id = ? AND estado IN ('pendiente','despues')").bind(ctx.ahora, ctx.espacio, tareaId).run();
+}
 /** Apunta la decisión, una sola vez. Devuelve la aprobación ya decidida. */
 export async function decidir(ctx, cual, decision, nota = "") {
   if (!["si", "no", "despues"].includes(decision)) throw new Rechazo(400, "La decisión es sí, no o después.");

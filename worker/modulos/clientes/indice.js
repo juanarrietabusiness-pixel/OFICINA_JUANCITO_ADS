@@ -2,6 +2,7 @@ import { cuerpo, Rechazo } from "../../nucleo/respuesta.js";
 import { anotar } from "../../nucleo/bitacora.js";
 import { clientes } from "./logica.js";
 import { islas } from "../islas/logica.js";
+import { quitarDespertador } from "../despertar/logica.js";
 
 async function conIsla(ctx, d) {
   if (d.isla_id && !(await islas.existe(ctx, d.isla_id))) throw new Rechazo(400, "Esa isla ya no existe.");
@@ -23,6 +24,7 @@ export default {
     } },
     { metodo: "DELETE", ruta: "/api/clientes/:id", hacer: async (ctx, _r, p) => {
       const c = await clientes.ver(ctx, p.id);
+      await quitarDespertador(ctx, p.id);
       await clientes.borrar(ctx, p.id);
       await anotar(ctx, "cliente", `Quitó al cliente «${c.nombre}» de la oficina (en el calendario sigue igual)`, p.id);
       return { ok: true };

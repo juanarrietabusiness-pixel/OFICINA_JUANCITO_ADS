@@ -1,13 +1,12 @@
 // Las tareas de la oficina: lo que está en cola, en curso, esperando tu sí, hecho o fallido.
 import { useEffect, useState } from "react";
-import { ESTADOS_TAREA } from "../../compartido/campos.js";
+import { COLOR_TAREA as COLOR, ESTADOS_TAREA } from "../../compartido/campos.js";
 import { fechaTexto } from "../../compartido/horario.js";
 import { api } from "../nucleo/api.js";
 import Editor from "../nucleo/Editor.jsx";
 import { BotonAccion, Dialogo, avisar } from "../nucleo/piezas.jsx";
 
-const FILTROS = [["abiertas", "Abiertas"], ["espera_ok", "Esperan tu sí"], ["fallida", "Fallaron"], ["hecha", "Hechas"], ["idea", "Ideas de agentes"], ["cancelada", "Canceladas"]];
-const COLOR = { cola: "", curso: "azul", espera_ok: "oro", hecha: "verde", fallida: "rojo", idea: "", programada: "", cancelada: "" };
+const FILTROS = [["abiertas", "Abiertas"], ["espera_ok", "Esperan tu sí"], ["pregunta", "Te preguntan"], ["fallida", "Fallaron"], ["hecha", "Hechas"], ["idea", "Ideas de agentes"], ["cancelada", "Canceladas"]];
 
 export default function Tareas({ oficina, recargar }) {
   const [filtro, setFiltro] = useState("abiertas"), [agente, setAgente] = useState("");
@@ -39,7 +38,7 @@ export default function Tareas({ oficina, recargar }) {
         {lista?.map((t) => (
           <button key={t.id} type="button" className="item" onClick={() => setAbierta(t)}>
             <span className="crece"><span style={{ fontWeight: 600 }}>{t.titulo}</span>
-              <span className="mini dim" style={{ display: "block" }}>{nombre(t.agente_id)}{cliente(t.cliente_id) ? ` · ${cliente(t.cliente_id)}` : ""}{t.limite ? ` · vence ${fechaTexto(t.limite)}` : ""}{t.por !== "dueno" ? ` · ${t.por === "rutina" ? "programada" : t.por === "senal" ? "aviso de otro sistema" : "la propuso un agente"}` : ""}</span></span>
+              <span className="mini dim" style={{ display: "block" }}>{nombre(t.agente_id)}{cliente(t.cliente_id) ? ` · ${cliente(t.cliente_id)}` : ""}{t.limite ? ` · vence ${fechaTexto(t.limite)}` : ""}{!["dueno", "dueno-mcp"].includes(t.por) ? ` · ${t.por.startsWith("mando:") ? `por ${t.por.slice(6)}` : t.por === "rutina" ? "programada" : t.por === "senal" ? "aviso de otro sistema" : "la propuso un agente"}` : ""}</span></span>
             {t.prioridad === "alta" && <span className="et rojo">alta</span>}
             <span className={`et ${COLOR[t.estado]}`}>{ESTADOS_TAREA[t.estado]}</span>
           </button>
@@ -48,7 +47,7 @@ export default function Tareas({ oficina, recargar }) {
       {abierta && (
         <Dialogo titulo={abierta.titulo} alCerrar={() => setAbierta(null)} pie={<>
           <div className="fila">
-            {["idea", "programada", "cola", "curso", "espera_ok", "fallida"].includes(abierta.estado) && <BotonAccion clase="rojo" hacer={() => accion(abierta, "cancelar")}>Cancelar tarea</BotonAccion>}
+            {["idea", "programada", "espera_previa", "cola", "curso", "pregunta", "espera_ok", "fallida"].includes(abierta.estado) && <BotonAccion clase="rojo" hacer={() => accion(abierta, "cancelar")}>Cancelar tarea</BotonAccion>}
             {["fallida", "cancelada", "idea"].includes(abierta.estado) && <BotonAccion hacer={() => accion(abierta, "reintentar")}>{abierta.estado === "idea" ? "Aceptar: a la cola" : "Volver a la cola"}</BotonAccion>}
           </div>
           <div className="fila">
@@ -56,6 +55,8 @@ export default function Tareas({ oficina, recargar }) {
             {abierta.estado !== "curso" && abierta.estado !== "hecha" && <button type="button" className="boton" onClick={() => { setEditor({ tabla: "tareas", cosa: abierta, sinBorrar: true }); setAbierta(null); }}>Cambiar</button>}
           </div></>}>
           <div className="fila"><span className={`et ${COLOR[abierta.estado]}`}>{ESTADOS_TAREA[abierta.estado]}</span><span className="et">{nombre(abierta.agente_id)}</span>{cliente(abierta.cliente_id) && <span className="et">{cliente(abierta.cliente_id)}</span>}{abierta.necesita_ok && <span className="et oro">{abierta.aprobada ? "ya tiene tu sí" : "espera tu sí antes de terminar"}</span>}</div>
+          {abierta.disparo_detalle && <p className="chico">{abierta.disparo_detalle}</p>}
+          {abierta.enlace && <div><a className="boton" href={abierta.enlace} target="_blank" rel="noreferrer">Abrir el hilo</a></div>}
           {abierta.texto && <div><h3>El pedido</h3><div className="pre">{abierta.texto}</div></div>}
           {abierta.resultado && <div><h3>Lo que entregó el agente</h3><p className="mini dim">Es su reporte: compruébalo donde dice.</p><div className="pre">{abierta.resultado}</div></div>}
           {abierta.error && <div><h3>Por qué falló</h3><div className="pre">{abierta.error}</div></div>}

@@ -29,7 +29,8 @@ export async function reloj(db, ahora) {
   const sin = await db.prepare("SELECT id, cuando FROM rutinas WHERE pausada = 0 AND proxima IS NULL LIMIT 20").all();
   for (const r of sin.results) await db.prepare("UPDATE rutinas SET proxima = ? WHERE id = ? AND proxima IS NULL").bind(proxima(JSON.parse(r.cuando), ahora), r.id).run();
   const { results } = await db
-    .prepare(`SELECT r.* FROM rutinas r JOIN agentes a ON a.id = r.agente_id JOIN grupos g ON g.id = a.grupo_id
+    .prepare(`SELECT r.*, a.motor AS motor_agente, g2.despierta FROM rutinas r JOIN agentes a ON a.id = r.agente_id JOIN grupos g ON g.id = a.grupo_id
+        LEFT JOIN reglas_despertar g2 ON g2.espacio_id = r.espacio_id AND g2.clave = 'rutina'
       WHERE r.pausada = 0 AND r.proxima IS NOT NULL AND r.proxima <= ? AND a.activo = 1 AND g.activo = 1 ORDER BY r.proxima LIMIT 20`)
     .bind(ahora).all();
   let hechas = 0;
@@ -39,8 +40,8 @@ export async function reloj(db, ahora) {
     const u = await db.prepare("UPDATE rutinas SET proxima = ?, ultima = ? WHERE id = ? AND proxima = ?").bind(sig, ahora, r.id, r.proxima).run();
     if (!u.meta.changes) continue;
     await db
-      .prepare("INSERT INTO tareas (id, espacio_id, agente_id, cliente_id, rutina_id, titulo, texto, estado, prioridad, motor, necesita_ok, por, creada, version, actualizado) VALUES (?, ?, ?, ?, ?, ?, ?, 'cola', ?, ?, ?, 'rutina', ?, 1, ?)")
-      .bind(id("ta"), r.espacio_id, r.agente_id, r.cliente_id, r.id, r.titulo, r.texto, r.prioridad, r.motor, r.necesita_ok, ahora, ahora).run();
+      .prepare("INSERT INTO tareas (id, espacio_id, agente_id, cliente_id, rutina_id, titulo, texto, estado, prioridad, motor, necesita_ok, disparo, por, creada, version, actualizado) VALUES (?, ?, ?, ?, ?, ?, ?, 'cola', ?, ?, ?, ?, 'rutina', ?, 1, ?)")
+      .bind(id("ta"), r.espacio_id, r.agente_id, r.cliente_id, r.id, r.titulo, r.texto, r.prioridad, r.motor, r.necesita_ok, r.despierta && (r.motor || r.motor_agente) === "visita" ? "pendiente" : "", ahora, ahora).run();
     hechas++;
   }
   return hechas;

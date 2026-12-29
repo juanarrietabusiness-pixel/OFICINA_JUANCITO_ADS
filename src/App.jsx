@@ -6,6 +6,7 @@ import Entrar from "./vistas/Entrar.jsx";
 
 const VISTAS = [
   { id: "oficina", nombre: "Oficina", icono: "⬡", Vista: lazy(() => import("./vistas/Oficina.jsx")) },
+  { id: "mando", nombre: "Mando", icono: "➤", Vista: lazy(() => import("./vistas/Mando.jsx")) },
   { id: "tareas", nombre: "Tareas", icono: "☑", Vista: lazy(() => import("./vistas/Tareas.jsx")) },
   { id: "programadas", nombre: "Programadas", icono: "◷", Vista: lazy(() => import("./vistas/Programadas.jsx")) },
   { id: "aprobaciones", nombre: "Tu sí", icono: "✓", Vista: lazy(() => import("./vistas/Aprobaciones.jsx")) },

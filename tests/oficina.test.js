@@ -4,11 +4,11 @@ import { oficina } from "./ayudas/d1.js";
 import { atiende } from "../compartido/campos.js";
 
 describe("la oficina de fábrica", () => {
-  it("trae 3 islas, 10 clientes, 5 grupos y 12 agentes, 6 encendidos", async () => {
+  it("trae 3 islas, 10 clientes, 5 grupos y 13 agentes, 7 encendidos", async () => {
     const o = await oficina();
     const { datos } = await o.pedir("GET", "/api/oficina");
-    expect([datos.islas.length, datos.clientes.length, datos.grupos.length, datos.agentes.length]).toEqual([3, 10, 5, 12]);
-    expect(datos.agentes.filter((a) => a.activo).map((a) => a.nombre).sort()).toEqual(["CALIDAD", "DISEÑADOR", "ESTRATEGA", "PROGRAMACIÓN", "REDACTOR", "SUPERVISOR"]);
+    expect([datos.islas.length, datos.clientes.length, datos.grupos.length, datos.agentes.length]).toEqual([3, 10, 5, 13]);
+    expect(datos.agentes.filter((a) => a.activo).map((a) => a.nombre).sort()).toEqual(["CALIDAD", "DISEÑADOR", "ESTRATEGA", "PROGRAMACIÓN", "REDACTOR", "REPARTIDOR", "SUPERVISOR"]);
   });
   it("sin sesión no se entra, y con mala clave tampoco", async () => {
     const o = await oficina();

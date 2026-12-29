@@ -21,7 +21,11 @@ export default {
         // Lo de un agente por API ya está hecho: su resultado ERA el borrador. Lo de una sesión de Claude vuelve
         // a su cola, aprobado, para que haga lo que faltaba (programar, guardar…).
         if (porApi) await T.pasar(ctx, tarea.id, "hecha", ["espera_ok"], { aprobada: 1, nota_dueno: ap.nota, terminada: ctx.ahora });
-        else {
+        else if (tarea.disparo) {
+          // Trabajó en su propio hilo: el reloj abre otro, ya con el sí, para que haga lo que faltaba.
+          await T.pasar(ctx, tarea.id, "cola", ["espera_ok"], { aprobada: 1, nota_dueno: ap.nota, disparo: "pendiente" });
+          despertar = { desperto: false, porque: "Se abre un hilo en menos de un minuto para terminarlo." };
+        } else {
           await T.pasar(ctx, tarea.id, "cola", ["espera_ok"], { aprobada: 1, nota_dueno: ap.nota });
           const corre = d.urgente === true || (await urge(ctx, agente, tarea.limite));
           despertar = await despertarPorRegla(ctx, corre ? "si_urgente" : "si_sin_prisa", agente, { urge: corre, motivo: `Aprobado: ${tarea.titulo}` });

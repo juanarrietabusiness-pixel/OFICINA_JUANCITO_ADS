@@ -34,6 +34,16 @@ export async function reglas(ctx) {
   return (await ctx.db.prepare("SELECT clave, titulo, despierta, solo_si_urge FROM reglas_despertar WHERE espacio_id = ? ORDER BY orden LIMIT 100").bind(ctx.espacio).all())
     .results.map((r) => ({ ...r, despierta: !!r.despierta, solo_si_urge: !!r.solo_si_urge }));
 }
+export async function reglaDespierta(ctx, clave) {
+  return !!(await ctx.db.prepare("SELECT despierta FROM reglas_despertar WHERE espacio_id = ? AND clave = ?").bind(ctx.espacio, clave).first())?.despierta;
+}
+/** destino: un agente (ag_…) o un cliente (cl_…). Cada uno tiene su tarea programada en Claude. */
+export async function tieneDespertador(ctx, destino) {
+  return !!(await ctx.db.prepare("SELECT 1 FROM despertadores WHERE agente_id = ? AND espacio_id = ?").bind(destino, ctx.espacio).first());
+}
+export async function disparosDesde(ctx, desde) {
+  return (await ctx.db.prepare("SELECT COUNT(*) AS n FROM despertares WHERE espacio_id = ? AND cuando > ?").bind(ctx.espacio, desde).first()).n;
+}
 export async function cambiarRegla(ctx, clave, despierta) {
   const r = await ctx.db.prepare("UPDATE reglas_despertar SET despierta = ? WHERE espacio_id = ? AND clave = ?").bind(despierta ? 1 : 0, ctx.espacio, clave).run();
   if (!r.meta.changes) throw noEncontrado("Esa regla");
@@ -103,15 +113,12 @@ async function disparar(ctx, agente, d, texto, motivo) {
 export async function puedePedido(ctx, agente) {
   if (!(await trabaja(ctx, agente))) return `${agente.nombre} o su grupo están apagados: enciéndelo para escribirle.`;
   if (agente.motor !== "visita") return "";
-  const regla = await ctx.db.prepare("SELECT despierta FROM reglas_despertar WHERE espacio_id = ? AND clave = 'chat'").bind(ctx.espacio).first();
-  if (!regla?.despierta) return "Escribir en el chat no abre hilos: está apagado en Ajustes → Despertar.";
-  const d = await ctx.db.prepare("SELECT 1 FROM despertadores WHERE agente_id = ? AND espacio_id = ?").bind(agente.id, ctx.espacio).first();
-  return d ? "" : `${agente.nombre} todavía no tiene su enlace y su llave de disparo: ponlos en Ajustes → Despertar.`;
+  if (!(await reglaDespierta(ctx, "chat"))) return "Escribir en el chat no abre hilos: está apagado en Ajustes → Despertar.";
+  return (await tieneDespertador(ctx, agente.id)) ? "" : `${agente.nombre} todavía no tiene su enlace y su llave de disparo: ponlos en Ajustes → Despertar.`;
 }
-/** Un pedido directo del dueño: abre su propio hilo aunque haya otro trabajando (es otro pedido, no la misma cola). */
-export async function dispararPedido(ctx, agente, texto, motivo) {
-  const porque = await puedePedido(ctx, agente);
-  if (porque) return { desperto: false, porque, enlace: "", duda: false };
-  const d = await ctx.db.prepare("SELECT url, token_cifrado FROM despertadores WHERE agente_id = ? AND espacio_id = ?").bind(agente.id, ctx.espacio).first();
-  return disparar(ctx, agente, d, texto, motivo);
+/** Un pedido con su texto: abre su propio hilo aunque haya otro trabajando (es otro pedido, no la misma cola). Decide el módulo mando. */
+export async function dispararPedido(ctx, destino, texto, motivo) {
+  const d = await ctx.db.prepare("SELECT url, token_cifrado FROM despertadores WHERE agente_id = ? AND espacio_id = ?").bind(destino.id, ctx.espacio).first();
+  if (!d) return { desperto: false, porque: "Ya no tiene su enlace y su llave de disparo.", enlace: "", duda: false };
+  return disparar(ctx, destino, d, texto, motivo);
 }

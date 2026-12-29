@@ -1,12 +1,13 @@
 // Montar el lado de Claude: por cada agente con sesión, el prompt para que Claude en Chrome cree su tarea programada.
 import { useEffect, useState } from "react";
+import { REPARTIDOR } from "../../../compartido/campos.js";
 import { api } from "../../nucleo/api.js";
 import { BotonAccion, Copiar, Dialogo } from "../../nucleo/piezas.jsx";
 
 export default function Claude({ oficina }) {
   const [guia, setGuia] = useState(null), [proyecto, setProyecto] = useState(""), [desp, setDesp] = useState([]);
   useEffect(() => { api("GET", "/api/despertar").then((d) => setDesp(d.despertadores)).catch(() => {}); }, []);
-  const conSesion = oficina.agentes.filter((a) => a.motor === "visita");
+  const conSesion = oficina.agentes.filter((a) => a.motor === "visita" && a.id !== REPARTIDOR);
   return (
     <>
       <div className="tarj">
