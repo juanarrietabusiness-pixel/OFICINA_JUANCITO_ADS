@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oficina Juancito Ads — el mapa</title>
+<style>
+  :root{
+    --bg:#070B14; --sup:#0E1524; --sup2:#141D30; --lin:rgba(140,170,220,.18);
+    --tx:#E9EEF7; --dim:#9FB0C8; --azul:#3B9BFF; --oro:#F5B041; --verde:#5BD6A0; --rosa:#F08BC2; --lila:#B79CFF; --rojo:#FF7A70;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:1080px;margin:0 auto;padding:28px 18px 64px}
+  h1{font-size:28px;margin:0 0 6px;letter-spacing:-.01em}
+  h2{font-size:20px;margin:44px 0 6px}
+  p{margin:6px 0 14px;color:var(--dim);max-width:72ch}
+  p b, li b, td b{color:var(--tx)}
+  .tarj{background:var(--sup);border:1px solid var(--lin);border-radius:14px;padding:16px}
+  svg{display:block;width:100%;height:auto}
+  .desliza{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--lin);vertical-align:top}
+  th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+  .pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:baseline}
+  .et{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+  .visita{background:rgba(59,155,255,.16);color:#8CC4FF}
+  .api{background:rgba(91,214,160,.16);color:#8BE6BE}
+  .si{color:var(--verde);font-weight:700} .no{color:#5C6B84}
+  .flujo{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+  .paso{flex:1 1 150px;background:var(--sup2);border:1px solid var(--lin);border-radius:12px;padding:10px 12px;font-size:14px;position:relative}
+  .paso small{display:block;color:var(--dim);font-size:12px;margin-top:3px}
+  .paso .q{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:block;margin-bottom:2px}
+  .tu{border-color:var(--oro)} .tu .q{color:var(--oro)}
+  .cli{border-color:var(--rosa)} .cli .q{color:var(--rosa)}
+  .ag .q{color:#8CC4FF}
+  .ley{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--dim);margin:10px 0 0}
+  ul{margin:6px 0 14px;padding-left:20px;color:var(--dim)} li{margin:4px 0}
+  .dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+  .num{font-size:30px;font-weight:700;color:var(--tx);line-height:1}
+</style>
+</head>
+<body>
+<main>
+<h1>Oficina Juancito Ads — el mapa</h1>
+<p>Propuesta para decidir, del 29 de diciembre de 2026. Nada está construido todavía. Sale de leer el calendario (sus 147 herramientas y sus 10 clientes), el sistema de despertar de Chatman y la estructura de Agents Office.</p>
+
+<h2>1. Cómo se conecta todo</h2>
+<p>La conexión en «Y» que describiste: cada sesión programada de Claude entra por un lado a la <b>Oficina</b> (para saber quién es y qué le toca) y por el otro al <b>Calendario</b> (para hacer el trabajo). El resultado vuelve a unirse en la tarea.</p>
+<div class="tarj desliza">
+<svg viewBox="0 0 1000 560" role="img" aria-label="Mapa de conexiones: Juan, el proyecto de Claude con una sesión por agente, la Oficina, el Calendario, los sistemas de las tiendas y la IA por API" style="min-width:720px">
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9FB0C8"/></marker>
+    <marker id="fo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#F5B041"/></marker>
+  </defs>
+  <g font-family="system-ui,sans-serif" font-size="14" fill="#E9EEF7">
+    <!-- Juan -->
+    <rect x="390" y="14" width="220" height="62" rx="12" fill="#1E1A0E" stroke="#F5B041"/>
+    <text x="500" y="40" text-anchor="middle" font-weight="700">Juan</text>
+    <text x="500" y="60" text-anchor="middle" font-size="12" fill="#D8C08A">aprueba, pide y enciende agentes</text>
+
+    <!-- Proyecto Claude -->
+    <rect x="20" y="130" width="300" height="300" rx="14" fill="#0E1524" stroke="#3B9BFF"/>
+    <text x="36" y="156" font-weight="700">Proyecto de Claude</text>
+    <text x="36" y="174" font-size="12" fill="#9FB0C8">una tarea programada por agente</text>
+    <g font-size="13">
+      <rect x="36" y="190" width="268" height="34" rx="8" fill="#141D30"/><text x="48" y="212">Sesión del Redactor</text>
+      <rect x="36" y="230" width="268" height="34" rx="8" fill="#141D30"/><text x="48" y="252">Sesión del Diseñador</text>
+      <rect x="36" y="270" width="268" height="34" rx="8" fill="#141D30"/><text x="48" y="292">Sesión de Anuncios</text>
+      <rect x="36" y="310" width="268" height="34" rx="8" fill="#141D30"/><text x="48" y="332">Sesión del Cerebro</text>
+      <text x="48" y="372" fill="#9FB0C8">… una por cada agente encendido</text>
+      <text x="48" y="404" fill="#9FB0C8" font-size="12">Entra a su hora, o cuando la oficina</text>
+      <text x="48" y="420" fill="#9FB0C8" font-size="12">la despierta.</text>
+    </g>
+
+    <!-- Oficina -->
+    <rect x="380" y="130" width="240" height="300" rx="14" fill="#101A14" stroke="#5BD6A0"/>
+    <text x="396" y="156" font-weight="700">Oficina Juancito Ads</text>
+    <text x="396" y="174" font-size="12" fill="#9FB0C8">Cloudflare · sin containers</text>
+    <g font-size="13">
+      <rect x="396" y="190" width="208" height="30" rx="8" fill="#16241C"/><text x="408" y="210">Islas, grupos y agentes</text>
+      <rect x="396" y="226" width="208" height="30" rx="8" fill="#16241C"/><text x="408" y="246">Tareas programadas y tareas</text>
+      <rect x="396" y="262" width="208" height="30" rx="8" fill="#16241C"/><text x="408" y="282">Aprobaciones</text>
+      <rect x="396" y="298" width="208" height="30" rx="8" fill="#16241C"/><text x="408" y="318">Despertador y reservas</text>
+      <rect x="396" y="334" width="208" height="30" rx="8" fill="#16241C"/><text x="408" y="354">Bitácora: quién hizo qué</text>
+      <rect x="396" y="382" width="208" height="34" rx="8" fill="#1B3326" stroke="#5BD6A0"/><text x="500" y="404" text-anchor="middle" font-weight="700">MCP de la oficina</text>
+    </g>
+
+    <!-- Calendario -->
+    <rect x="680" y="130" width="300" height="190" rx="14" fill="#0E1524" stroke="#B79CFF"/>
+    <text x="696" y="156" font-weight="700">Calendario de Marketing</text>
+    <text x="696" y="174" font-size="12" fill="#9FB0C8">ya existe · no se toca</text>
+    <g font-size="13" fill="#CFD8E8">
+      <text x="696" y="200">Clientes y sus cerebros</text>
+      <text x="696" y="222">Mes, textos, estudio y video</text>
+      <text x="696" y="244">Cola de publicación</text>
+      <text x="696" y="266">Anuncios y resultados</text>
+      <text x="696" y="288">Aprobación del cliente final</text>
+    </g>
+    <rect x="696" y="296" width="268" height="0" fill="none"/>
+
+    <!-- Odoo -->
+    <rect x="680" y="340" width="300" height="90" rx="14" fill="#0E1524" stroke="#F08BC2"/>
+    <text x="696" y="366" font-weight="700">Sistemas de las tiendas (Odoo)</text>
+    <text x="696" y="388" font-size="13" fill="#CFD8E8">Baby Caleb · D'CASA · MIDA PTY</text>
+    <text x="696" y="410" font-size="12" fill="#9FB0C8">existencias, ofertas, más vendidos</text>
+
+    <!-- IA por API -->
+    <rect x="380" y="476" width="240" height="66" rx="12" fill="#0E1524" stroke="#5BD6A0" stroke-dasharray="5 4"/>
+    <text x="500" y="502" text-anchor="middle" font-weight="700">IA por API (Meta Muse)</text>
+    <text x="500" y="522" text-anchor="middle" font-size="12" fill="#9FB0C8">lecturas y reportes, sin gastar plan de Claude</text>
+
+    <!-- flechas -->
+    <g fill="none" stroke="#9FB0C8" stroke-width="1.6">
+      <path d="M320 400 H376" marker-end="url(#f)"/>
+      <path d="M170 130 V100 H830 V126" marker-end="url(#f)"/>
+      <path d="M170 430 V453 H830 V434" marker-end="url(#f)" stroke-dasharray="5 4"/>
+      <path d="M500 430 V472" marker-end="url(#f)"/>
+      <path d="M620 250 H676" marker-end="url(#f)" stroke-dasharray="5 4"/>
+    </g>
+    <path d="M380 313 H324" fill="none" stroke="#F5B041" stroke-width="1.6" marker-end="url(#fo)"/>
+    <path d="M500 76 V126" fill="none" stroke="#F5B041" stroke-width="1.6" marker-end="url(#fo)"/>
+    <g font-size="12" fill="#9FB0C8">
+      <text x="326" y="394">mi_turno</text>
+      <text x="324" y="304" fill="#F5B041">despierta</text>
+      <text x="640" y="94">hace el trabajo, por MCP</text>
+      <text x="626" y="244">sondea</text>
+      <text x="508" y="468">resume</text>
+      <text x="180" y="448">solo el Enlace de tienda</text>
+    </g>
+  </g>
+</svg>
+<div class="ley">
+  <span><b style="color:var(--oro)">Dorado:</b> lo que decides tú y lo que despierta una sesión</span>
+  <span><b>Línea continua:</b> pasa siempre</span>
+  <span><b>Línea punteada:</b> solo para algunos agentes o como lectura</span>
+</div>
+</div>
+
+<h2>2. Constantes y variables</h2>
+<p>Esto es lo que saqué del calendario. La constante se vuelve un agente; la variable se vuelve un dato del cliente o de su isla.</p>
+<div class="dos">
+  <div class="tarj"><b>Constantes: igual para todos los clientes</b>
+    <ul>
+      <li>El mes se planea, se escribe, se diseña, se aprueba y se programa en el mismo orden.</li>
+      <li>Antes de crear nada se pide el manual de la pieza del cliente.</li>
+      <li>Los cambios de marca quedan propuestos hasta que tú los apruebas.</li>
+      <li>Lo que gasta dinero pide tu sí siempre.</li>
+      <li>El cliente final aprueba por su enlace.</li>
+    </ul>
+  </div>
+  <div class="tarj"><b>Variables: cambian por cliente o por isla</b>
+    <ul>
+      <li>Su día fijo de la semana (D'CASA lunes, Baby Caleb miércoles, Rofer viernes, 57DMC martes, jueves y sábado).</li>
+      <li>Si paga publicidad o no.</li>
+      <li>Si tiene sistema de tienda (Odoo) conectado.</li>
+      <li>Qué vende: producto, servicio o una marca personal.</li>
+      <li>Su ritmo de contenido, su marca y su cerebro.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>3. Los agentes que propongo: 12</h2>
+<p>Un agente por cada cosa que el calendario hace distinta, más dos que el calendario no tiene (el enlace con las tiendas y la revisión de calidad) y un supervisor. <b>9 trabajan con sesión de Claude y 3 con IA por API.</b> Los nombres son provisionales: los cambias en el panel.</p>
+<div class="tarj desliza">
+<table>
+  <tr><th>Agente</th><th>Qué hace</th><th>Usa del calendario</th><th>Motor</th><th>Por qué existe</th></tr>
+  <tr><td><span class="pt" style="background:var(--oro)"></span><b>Supervisor</b></td><td>Parte diario, reparte, avisa de lo quieto</td><td>avisos, cola, tareas</td><td><span class="et api">API</span></td><td>Solo lee y resume: no necesita gastar plan de Claude</td></tr>
+  <tr><td><span class="pt" style="background:var(--azul)"></span><b>Estratega</b></td><td>La estrategia y el esqueleto del mes</td><td>estrategia_del_mes, preparar_mes, plan_semanal</td><td><span class="et visita">Claude</span></td><td>Pasa una vez al mes por cliente; todo lo demás depende de él</td></tr>
+  <tr><td><span class="pt" style="background:var(--azul)"></span><b>Redactor</b></td><td>Ideas, textos, guiones y captions</td><td>ficha_de_textos, editar_publicacion</td><td><span class="et visita">Claude</span></td><td>El calendario pide que los textos los escriba Claude con su método</td></tr>
+  <tr><td><span class="pt" style="background:var(--azul)"></span><b>Diseñador</b></td><td>Posts, carruseles e historias con código</td><td>guia_de_diseno, subir_a_galeria, poner_en_publicacion</td><td><span class="et visita">Claude</span></td><td>Es el trabajo más largo: necesita su propia sesión</td></tr>
+  <tr><td><span class="pt" style="background:var(--azul)"></span><b>Video</b></td><td>Reels y videos animados</td><td>crear-con-claude, voz, música, ver_cuadro</td><td><span class="et visita">Claude</span></td><td>Otras herramientas y sesiones aún más largas que el diseño</td></tr>
+  <tr><td><span class="pt" style="background:var(--azul)"></span><b>Calidad</b></td><td>Revisa cada pieza antes de que te llegue</td><td>revisar_mes, ver_pieza, revisar_video</td><td><span class="et visita">Claude</span></td><td>Nadie comprueba lo suyo: quien revisa no es quien hizo</td></tr>
+  <tr><td><span class="pt" style="background:var(--azul)"></span><b>Programación</b></td><td>Programa lo aprobado, vigila la cola y los fallos</td><td>programar_lo_aprobado, ver_cola, enlace_del_cliente</td><td><span class="et api">API</span> + despertar</td><td>Vigilar es leer; solo despierta a Claude cuando hay que actuar</td></tr>
+  <tr><td><span class="pt" style="background:var(--rojo)"></span><b>Anuncios</b></td><td>Revisa campañas, propone y deja borradores en pausa</td><td>revisar_campanas, plan_de_campanas, ver_anuncios</td><td><span class="et visita">Claude</span></td><td>Solo para quien paga publicidad; nunca gasta sin tu sí</td></tr>
+  <tr><td><span class="pt" style="background:var(--rojo)"></span><b>Métricas</b></td><td>Resultados de redes e informes</td><td>ver_resultados, ver_informes</td><td><span class="et api">API</span></td><td>Números y resumen: trabajo de lectura</td></tr>
+  <tr><td><span class="pt" style="background:var(--lila)"></span><b>Cerebro</b></td><td>Mantiene el conocimiento de cada cliente</td><td>buscar_cerebro, proponer_nota_cerebro, ver_estudio_mercado</td><td><span class="et visita">Claude</span></td><td>Lo que aprende mejora a todos los demás agentes</td></tr>
+  <tr><td><span class="pt" style="background:var(--lila)"></span><b>Explorador</b></td><td>Competencia, lo que funciona en el rubro y prospectos</td><td>ver_lo_mejor, rubro_del_cliente, recrear</td><td><span class="et visita">Claude</span></td><td>El raspado del calendario; los prospectos, solo para servicios y marca personal</td></tr>
+  <tr><td><span class="pt" style="background:var(--rosa)"></span><b>Enlace de tienda</b></td><td>Lee existencias, ofertas y más vendidos, y avisa al Estratega</td><td>(sistemas Odoo de cada tienda)</td><td><span class="et visita">Claude</span></td><td>Solo la isla de tiendas: no anunciar lo agotado, empujar lo que sobra</td></tr>
+</table>
+</div>
+<p style="margin-top:12px"><b>Para arrancar enciendo 6:</b> Supervisor, Estratega, Redactor, Diseñador, Calidad y Programación. Es la cadena completa de una publicación. Los otros 6 nacen apagados y los enciendes cuando quieras.</p>
+
+<h2>4. Qué agente atiende a qué isla</h2>
+<p>Las islas son tuyas y se editan en el panel. Así quedarían hoy, con tus diez clientes:</p>
+<div class="tarj desliza">
+<table>
+  <tr><th>Agente</th><th>Tiendas con sistema<br><small>Baby Caleb · D'CASA · MIDA PTY</small></th><th>Marca personal<br><small>Roca de Vida · Comunidad · 57DMC</small></th><th>Servicios<br><small>Feria del Lente · Rofer · Juancito Ads · Ingeniería KMT</small></th></tr>
+  <tr><td>Estratega, Redactor, Diseñador, Video, Calidad, Programación</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+  <tr><td>Cerebro y Métricas</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+  <tr><td>Anuncios</td><td colspan="3">Solo los clientes marcados «paga publicidad», sin importar la isla</td></tr>
+  <tr><td>Explorador: competencia y rubro</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+  <tr><td>Explorador: prospectos</td><td class="no">No</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+  <tr><td>Enlace de tienda</td><td class="si">Sí</td><td class="no">No</td><td class="no">No</td></tr>
+</table>
+</div>
+<p style="margin-top:12px">Ingeniería KMT aparece en el calendario y no la mencionaste: la puse en Servicios. Feria del Lente vende productos pero hoy no tiene sistema; el día que lo tenga se arrastra a la isla de tiendas y hereda al Enlace de tienda, sin tocar código.</p>
+
+<h2>5. El camino de una publicación</h2>
+<p>Cada caja es una tarea de la oficina. El resultado de una es la entrada de la siguiente.</p>
+<div class="flujo">
+  <div class="paso ag"><span class="q">Estratega</span>Estrategia y esqueleto del mes<small>una vez al mes</small></div>
+  <div class="paso tu"><span class="q">Tu sí</span>Apruebas la estrategia<small>sin prisa: espera la visita</small></div>
+  <div class="paso ag"><span class="q">Redactor</span>Escribe los textos<small>el día fijo del cliente</small></div>
+  <div class="paso ag"><span class="q">Diseñador o Video</span>Arma las piezas<small>el día siguiente</small></div>
+  <div class="paso ag"><span class="q">Calidad</span>Revisa contra el manual<small>si falla, vuelve atrás</small></div>
+  <div class="paso tu"><span class="q">Tu sí</span>Revisión interna<small>si corre prisa, despierta</small></div>
+  <div class="paso cli"><span class="q">Cliente final</span>Aprueba por su enlace<small>esto ya lo hace el calendario</small></div>
+  <div class="paso ag"><span class="q">Programación</span>Programa y vigila que salga<small>si falla hoy, despierta</small></div>
+  <div class="paso ag"><span class="q">Métricas y Cerebro</span>Miden y aprenden<small>alimenta el mes siguiente</small></div>
+</div>
+<div class="ley">
+  <span><b style="color:#8CC4FF">Azul:</b> lo hace un agente</span>
+  <span><b style="color:var(--oro)">Dorado:</b> lo decides tú</span>
+  <span><b style="color:var(--rosa)">Rosa:</b> lo decide el cliente final</span>
+</div>
+
+<h2>6. La semana de las sesiones</h2>
+<p>El calendario ya guarda el día fijo de cada cliente; lo uso de ancla. Cada sesión trabaja un cliente por visita, así ninguna se queda sin capacidad a mitad de trabajo.</p>
+<div class="tarj desliza">
+<table>
+  <tr><th>Día</th><th>Redactor</th><th>Diseñador y Video</th><th>Calidad</th></tr>
+  <tr><td>Lunes</td><td>D'CASA</td><td>lo del sábado</td><td>lo del viernes</td></tr>
+  <tr><td>Martes</td><td>57DMC</td><td>D'CASA</td><td>D'CASA</td></tr>
+  <tr><td>Miércoles</td><td>Baby Caleb</td><td>57DMC</td><td>57DMC</td></tr>
+  <tr><td>Jueves</td><td>los clientes sin día fijo</td><td>Baby Caleb</td><td>Baby Caleb</td></tr>
+  <tr><td>Viernes</td><td>Rofer</td><td>los clientes sin día fijo</td><td>los clientes sin día fijo</td></tr>
+  <tr><td>Sábado</td><td>—</td><td>Rofer</td><td>Rofer</td></tr>
+</table>
+</div>
+<p style="margin-top:12px">Es un ejemplo para ver la forma: el horario real es un dato que se edita en el calendario de la oficina. El Supervisor, Programación y Métricas pasan todos los días porque corren por API.</p>
+
+<h2>7. Lo que cuesta</h2>
+<div class="dos">
+  <div class="tarj"><div class="num">4</div><p>sesiones de Claude al arrancar (Estratega, Redactor, Diseñador y Calidad), cada una de 1 a 6 visitas por semana. Con los 12 encendidos serían 9. Hoy ya tienes una sola tarea que entra 17 veces al día.</p></div>
+  <div class="tarj"><div class="num">0</div><p>containers. Un Worker, una base de datos, un almacén de archivos y un reloj por minuto.</p></div>
+  <div class="tarj"><div class="num">3</div><p>agentes que corren con IA por API y no gastan plan de Claude; dos arrancan encendidos. Hace falta una llave de Meta AI.</p></div>
+</div>
+</main>
+</body>
+</html>

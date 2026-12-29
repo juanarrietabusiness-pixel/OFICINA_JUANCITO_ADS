@@ -145,3 +145,13 @@ POR DECIDIR la forma exacta; la propuesta:
 | 7 | La vista de la oficina con más cuerpo (3D o isométrica) | Sí |
 
 Nada se despliega sin tu sí.
+
+## 10. Decidido por Juan (2026-12-29)
+
+- **Todo se escribe nuevo.** De Agents Office solo se toman ideas.
+- **Agentes por función, no por isla ni por cliente.** Un agente atiende a varios clientes; qué clientes le tocan lo
+  dicen datos del cliente y de su isla (paga publicidad, tiene sistema de tienda, qué vende). Cada sesión programada de
+  Claude entra en «Y»: a la oficina (quién es y qué le toca) y al calendario (el trabajo), y el resultado se une en la tarea.
+- **La vista es 3D desde la primera versión**, armada con piezas desde los datos; los detalles se pulen después.
+- **La cantidad de agentes y el mapa los propone Claude, justificados:** ver `docs/mapa.html` (12 agentes, 6 encendidos
+  al arrancar). Pendiente del sí de Juan.
