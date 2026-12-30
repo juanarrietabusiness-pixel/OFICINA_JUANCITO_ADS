@@ -76,7 +76,10 @@ export async function preguntar(ctx, { agente = null, sistema, mensaje }) {
   let r;
   try {
     r = await ctx.traer(habla.url, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(90_000), headers: { "content-type": "application/json", ...habla.cabeceras(llave) }, body: JSON.stringify(habla.cuerpo({ ...ia, sistema, mensaje })) });
-  } catch { throw new Rechazo(504, `${nombre} no contestó a tiempo.`); }
+  } catch (e) {
+    console.error("chat", e?.name, e?.message);
+    throw new Rechazo(504, e?.name === "TimeoutError" ? `${nombre} no contestó a tiempo.` : `No se pudo conectar con ${nombre} (${e?.name || "error"}).`);
+  }
   if (!r.ok) throw new Rechazo(502, `${nombre} (${ia.modelo}) contestó ${r.status}${ERRORES[r.status] ? `: ${ERRORES[r.status]}` : ""}.`);
   const d = habla.leer(await r.json().catch(() => ({})));
   await ctx.db.prepare("INSERT INTO consumo (espacio_id, cuando, agente_id, tarea_id, modelo, entrada, salida, usd) VALUES (?, ?, ?, NULL, ?, ?, ?, 0)")

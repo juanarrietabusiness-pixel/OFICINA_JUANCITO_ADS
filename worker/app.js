@@ -8,7 +8,9 @@ import { leer, mismoOrigen } from "./nucleo/sesion.js";
 const TABLA = compilar(MODULOS.flatMap((m) => m.rutas));
 const RELOJES = MODULOS.filter((m) => m.reloj).map((m) => ({ nombre: m.nombre, correr: m.reloj }));
 
-export function base({ db, env, ahora = Date.now(), traer = fetch }) {
+// `fetch` va envuelto: guardado suelto y llamado como `ctx.traer(…)`, Cloudflare lo rechaza («Illegal invocation») y
+// ningún disparo ni chat sale. En Node no se nota.
+export function base({ db, env, ahora = Date.now(), traer = (...a) => fetch(...a) }) {
   return { db, env, ahora, traer, espacio: env.ESPACIO || "agencia", quien: "oficina" };
 }
 /** Devuelve una Response, o null si la dirección no es de la API (la sirve la página). */
