@@ -17,14 +17,14 @@ export default function Tareas({ oficina, recargar }) {
   };
   useEffect(() => { setLista(null); traer(); }, [filtro, agente]);
   useEffect(() => { const t = setInterval(() => { if (!document.hidden) traer(); }, 20_000); return () => clearInterval(t); }, [filtro, agente]);
-  const nombre = (id) => oficina.agentes.find((a) => a.id === id)?.nombre || "(agente borrado)";
+  const nombre = (id) => oficina.todos.agentes.find((a) => a.id === id)?.nombre || "(agente borrado)";
   const cliente = (id) => oficina.clientes.find((c) => c.id === id)?.nombre;
   const listas = { agentes: oficina.agentes, clientes: oficina.clientes };
   const accion = async (t, cual) => { const r = await api("POST", `/api/tareas/${t.id}/${cual}`); if (cual === "ahora") avisar(r.desperto ? `Se abrió una sesión de ${nombre(t.agente_id)}.` : `No se despertó: ${r.porque}`); setAbierta(null); await traer(); await recargar(); };
 
   return (
     <div className="pagina">
-      <div className="entre"><h2>Tareas</h2><button type="button" className="boton pri" onClick={() => setEditor({ tabla: "tareas", base: { agente_id: agente || oficina.agentes.find((a) => a.activo)?.id || null } })}>+ Nueva tarea</button></div>
+      <div className="entre"><h2>Tareas</h2><button type="button" className="boton pri" onClick={() => setEditor({ tabla: "tareas", base: { agente_id: agente || oficina.agentes[0]?.id || null } })}>+ Nueva tarea</button></div>
       <div className="chips" role="group" aria-label="Qué tareas ver">
         {FILTROS.map(([id, n]) => <button key={id} type="button" className="chip" aria-pressed={filtro === id} onClick={() => setFiltro(id)}>{n}</button>)}
       </div>
@@ -38,7 +38,7 @@ export default function Tareas({ oficina, recargar }) {
         {lista?.map((t) => (
           <button key={t.id} type="button" className="item" onClick={() => setAbierta(t)}>
             <span className="crece"><span style={{ fontWeight: 600 }}>{t.titulo}</span>
-              <span className="mini dim" style={{ display: "block" }}>{nombre(t.agente_id)}{cliente(t.cliente_id) ? ` · ${cliente(t.cliente_id)}` : ""}{t.limite ? ` · vence ${fechaTexto(t.limite)}` : ""}{!["dueno", "dueno-mcp"].includes(t.por) ? ` · ${t.por.startsWith("mando:") ? `por ${t.por.slice(6)}` : t.por === "rutina" ? "programada" : t.por === "senal" ? "aviso de otro sistema" : "la propuso un agente"}` : ""}</span></span>
+              <span className="mini dim" style={{ display: "block" }}>{nombre(t.agente_id)}{cliente(t.cliente_id) ? ` · ${cliente(t.cliente_id)}` : ""}{t.limite ? ` · vence ${fechaTexto(t.limite)}` : ""}{!["dueno", "dueno-mcp"].includes(t.por) ? ` · ${t.por.startsWith("mando:") ? `por ${t.por.slice(6)}` : t.por === "rutina" ? "automática" : t.por === "ronda" ? "de su ronda" : t.por === "senal" ? "aviso de otro sistema" : "la propuso un agente"}` : ""}</span></span>
             {t.prioridad === "alta" && <span className="et rojo">alta</span>}
             <span className={`et ${COLOR[t.estado]}`}>{ESTADOS_TAREA[t.estado]}</span>
           </button>

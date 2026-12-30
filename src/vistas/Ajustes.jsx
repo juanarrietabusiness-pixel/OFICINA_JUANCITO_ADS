@@ -1,15 +1,16 @@
-// Ajustes: el lado de Claude, cuándo se despierta, la IA por API, las llaves y la bitácora.
+// Ajustes: el lado de Claude, cuándo se despierta, los agentes, las IA del chat, las llaves y la bitácora.
 import { useState } from "react";
+import Agentes from "./ajustes/Agentes.jsx";
 import Claude from "./ajustes/Claude.jsx";
 import Despertar from "./ajustes/Despertar.jsx";
 import IA from "./ajustes/IA.jsx";
 import Llaves from "./ajustes/Llaves.jsx";
 import Bitacora from "./ajustes/Bitacora.jsx";
 
-const PARTES = [["claude", "Claude", Claude], ["despertar", "Despertar", Despertar], ["ia", "IA por API", IA], ["llaves", "Llaves", Llaves], ["bitacora", "Bitácora", Bitacora]];
+const PARTES = [["claude", "Claude", Claude], ["despertar", "Despertar", Despertar], ["ia", "API y tokens", IA], ["agentes", "Agentes", Agentes], ["llaves", "Llaves", Llaves], ["bitacora", "Bitácora", Bitacora]];
 
 export default function Ajustes(props) {
-  const [parte, setParte] = useState("claude");
+  const [parte, setParte] = useState(props.parte || "claude");
   const Parte = PARTES.find((p) => p[0] === parte)[2];
   return (
     <div className="pagina">

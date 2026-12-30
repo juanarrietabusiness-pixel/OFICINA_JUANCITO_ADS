@@ -117,18 +117,16 @@ describe("un agente trabaja por MCP", () => {
   });
 });
 
-describe("las tareas programadas de fábrica", () => {
-  it("nacen en pausa; al activarla recibe su próxima hora desde ahora y no corre lo atrasado", async () => {
+describe("las automatizaciones", () => {
+  it("la oficina nace sin ninguna; en pausa no corre, y al activarla no corre lo atrasado", async () => {
     const o = await oficina();
-    const todas = (await o.pedir("GET", "/api/rutinas")).datos;
-    expect(todas.length).toBe(18);
-    expect(todas.every((r) => r.pausada)).toBe(true);
+    expect((await o.pedir("GET", "/api/rutinas")).datos).toEqual([]);
+    const r = (await o.pedir("POST", "/api/rutinas", { titulo: "Parte", texto: "x", agente_id: "ag_redactor", pausada: true, cuando: { tipo: "diaria", hora: "08:00" } })).datos;
     o.ahora += 20 * 24 * HORA; // menos de lo que dura la sesión
     expect((await o.reloj()).rutinas).toBe(0);
-    const parte = todas.find((r) => r.id === "ru_parte");
-    await o.pedir("PATCH", "/api/rutinas/ru_parte", { pausada: false, version: parte.version });
+    await o.pedir("PATCH", `/api/rutinas/${r.id}`, { pausada: false, version: r.version });
     expect((await o.reloj()).rutinas).toBe(0);
-    expect((await o.pedir("GET", "/api/rutinas")).datos.find((r) => r.id === "ru_parte").proxima).toBeGreaterThan(o.ahora);
+    expect((await o.pedir("GET", "/api/rutinas")).datos[0].proxima).toBeGreaterThan(o.ahora);
     o.ahora += 24 * HORA;
     expect((await o.reloj()).rutinas).toBe(1);
   });

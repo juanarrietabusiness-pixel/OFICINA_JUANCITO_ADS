@@ -30,7 +30,7 @@ export function plataformaGrupo(f, g) {
 
 /**
  * Un escritorio con su persona. Mira hacia +z (hacia la cámara de partida).
- * @param agente el dato del agente (color, lider, motor, ocupado, espera)
+ * @param agente el dato del agente (color, lider, ocupado, espera)
  * @param encendido false si el agente o su grupo están apagados: gris, sin luz, pantalla apagada
  * @returns {{grupo:THREE.Group, animables:Array, alto:number}} `alto` = por dónde va su etiqueta
  */
@@ -88,19 +88,6 @@ export function escritorio(f, agente, encendido) {
     );
     aro.rotation.x = Math.PI / 2;
     grupo.add(aro);
-  }
-
-  // Motor por API: un cubo luminoso con antena sobre la mesa.
-  if (agente.motor === "api") {
-    const x = ancho / 2 - 0.3;
-    const luz = encendido ? f.mat("#1f6f66", "#5ef2d6", 1.2) : f.mat("#3b4048");
-    const cubo = malla(f.caja(0.2, 0.2, 0.2), luz, x, 0.885, -0.05);
-    grupo.add(
-      cubo,
-      malla(f.cilindro(0.012, 0.012, 0.5, 6), costado, x, 1.23, -0.05),
-      malla(f.esfera(0.045), luz, x, 1.5, -0.05),
-    );
-    if (encendido) animables.push({ tipo: "girar", objetos: [cubo] });
   }
 
   // Espera tu sí: una gema ámbar sobre la cabeza.

@@ -15,16 +15,13 @@ export default {
       const ap = await A.decidir(ctx, p.id, d.decision, typeof d.nota === "string" ? d.nota.trim() : "");
       const tarea = await T.ver(ctx, ap.tarea_id);
       const agente = await agentes.ver(ctx, ap.agente_id);
-      const porApi = (tarea.motor || agente.motor) === "api";
       let despertar = null;
       if (ap.estado === "si") {
-        // Lo de un agente por API ya está hecho: su resultado ERA el borrador. Lo de una sesión de Claude vuelve
-        // a su cola, aprobado, para que haga lo que faltaba (programar, guardar…).
-        if (porApi) await T.pasar(ctx, tarea.id, "hecha", ["espera_ok"], { aprobada: 1, nota_dueno: ap.nota, terminada: ctx.ahora });
-        else if (tarea.disparo) {
+        // Vuelve a su cola, aprobado, para que haga lo que faltaba (programar, guardar…).
+        if (tarea.disparo) {
           // Trabajó en su propio hilo: el reloj abre otro, ya con el sí, para que haga lo que faltaba.
-          await T.pasar(ctx, tarea.id, "cola", ["espera_ok"], { aprobada: 1, nota_dueno: ap.nota, disparo: "pendiente" });
-          despertar = { desperto: false, porque: "Se abre un hilo en menos de un minuto para terminarlo." };
+          await T.pasar(ctx, tarea.id, "cola", ["espera_ok"], { aprobada: 1, nota_dueno: ap.nota, disparo: agente.modo === "ronda" ? "ronda" : "pendiente" });
+          despertar = { desperto: false, porque: agente.modo === "ronda" ? "Lo termina en su próxima ronda." : "Se abre un hilo en menos de un minuto para terminarlo." };
         } else {
           await T.pasar(ctx, tarea.id, "cola", ["espera_ok"], { aprobada: 1, nota_dueno: ap.nota });
           const corre = d.urgente === true || (await urge(ctx, agente, tarea.limite));

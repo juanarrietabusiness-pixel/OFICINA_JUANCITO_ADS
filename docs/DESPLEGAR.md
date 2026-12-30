@@ -33,8 +33,8 @@ Cloudflare → Workers & Pages → `oficina-juancito-ads` → Settings → Varia
 |---|---|---|
 | `SECRETO_SESION` | Un texto al azar de 40 letras o más. Firma tu sesión y cifra las llaves de despertar. **No lo cambies después**: dejaría de poder leer las llaves guardadas | Sí |
 | `CLAVE_ADMIN` | La clave con la que entras al panel (10 letras o más) | Sí |
-| `META_API_KEY` | La llave de Meta AI, para la IA por API | Solo si la usas |
-| `ANTHROPIC_API_KEY` | Si prefieres Claude por API en lugar de Meta | Solo si la usas |
+| `META_API_KEY` | Las llaves del chat (también `OPENAI_API_KEY` y `XAI_API_KEY`) | No: es más fácil pegarlas en Ajustes → API y tokens |
+| `ANTHROPIC_API_KEY` | Igual que la de arriba | No |
 | `SENAL_TOKEN` | Un texto al azar de 24 letras o más, para que otro sistema avise a la oficina | Más adelante |
 
 ### 4. Un dominio propio (opcional)

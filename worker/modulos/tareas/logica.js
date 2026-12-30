@@ -1,12 +1,14 @@
 // Tareas. Estados: idea · programada · espera_previa · cola · curso · pregunta · espera_ok · hecha · fallida · cancelada.
 // Las que abren su propio hilo (módulo mando) llevan además «disparo»: pendiente · enviando · abierto · duda · no_salio.
+// «ronda» es la que espera a que la ronda de su agente la tome.
 // Todo cambio de estado va con condición (UPDATE … WHERE lo que se leyó) y se mira si entró.
 import { CAMPOS } from "../../../compartido/campos.js";
 import { crearCrud } from "../../nucleo/crud.js";
-import { huella, secreto } from "../../nucleo/ids.js";
+import { huella, id, secreto } from "../../nucleo/ids.js";
 import { noEncontrado, Rechazo } from "../../nucleo/respuesta.js";
 
 export const tareas = crearCrud({ tabla: "tareas", prefijo: "ta", campos: CAMPOS.tareas, nombre: "Esa tarea", orden: "creada DESC", tope: 300 });
+export const nuevoId = () => id("ta");
 export const RESERVA_MS = 4 * 3600_000;
 const HILO_MS = 24 * 3600_000, CORTADO_MS = 2 * 60_000;
 const ABIERTAS = "('idea','programada','espera_previa','cola','curso','pregunta','espera_ok')";
@@ -29,6 +31,12 @@ export async function listar(ctx, { estado, agente, orden, conDisparo, tope = 20
   const { results } = await ctx.db
     .prepare(`SELECT * FROM tareas WHERE espacio_id = ? ${cond.map((c) => "AND " + c).join(" ")} ORDER BY creada DESC LIMIT ?`)
     .bind(ctx.espacio, ...args, Math.min(tope, 300)).all();
+  return results.map(vista);
+}
+/** Los pedidos de varias órdenes, con el nombre de quien los hace. Para el chat. */
+export async function deOrdenes(ctx, ordenes) {
+  if (!ordenes.length) return [];
+  const { results } = await ctx.db.prepare(`SELECT t.*, a.nombre AS agente FROM tareas t LEFT JOIN agentes a ON a.id = t.agente_id WHERE t.espacio_id = ? AND t.orden_id IN (${ordenes.map(() => "?").join(",")}) ORDER BY t.creada, t.rowid LIMIT 300`).bind(ctx.espacio, ...ordenes).all();
   return results.map(vista);
 }
 /** Lo que sale por la API: nunca la huella de la reserva. */
@@ -83,12 +91,12 @@ export const aEsperaOk = (ctx, ag, id, clave, resultado) => cerrar(ctx, ag, id, 
 export const fallar = (ctx, ag, id, clave, error) => cerrar(ctx, ag, id, clave, "fallida", { error, terminada: ctx.ahora });
 export const soltar = (ctx, ag, id, clave) => cerrar(ctx, ag, id, clave, "cola", { empezada: null });
 
-/** Aparta una tarea pendiente para el hilo que se va a abrir y devuelve su clave. null = otra petición la apartó antes. */
-export async function apartarParaHilo(ctx, tareaId) {
+/** Aparta una tarea para el hilo que se va a abrir (o para la ronda que ya está abierta) y devuelve su clave. null = otro la apartó antes. */
+export async function apartarParaHilo(ctx, tareaId, { ronda = false } = {}) {
   const clave = secreto("res", 24);
   const r = await ctx.db
-    .prepare("UPDATE tareas SET estado = 'curso', disparo = 'enviando', disparo_detalle = '', enlace = '', empezada = ?, reserva_huella = ?, reserva_hasta = ?, version = version + 1, actualizado = ? WHERE id = ? AND espacio_id = ? AND estado = 'cola' AND disparo = 'pendiente'")
-    .bind(ctx.ahora, await huella(clave), ctx.ahora + HILO_MS, ctx.ahora, tareaId, ctx.espacio).run();
+    .prepare(`UPDATE tareas SET estado = 'curso', disparo = ?, disparo_detalle = '', enlace = '', empezada = ?, reserva_huella = ?, reserva_hasta = ?, version = version + 1, actualizado = ? WHERE id = ? AND espacio_id = ? AND estado = 'cola' AND disparo ${ronda ? "<>" : "="} 'pendiente'`)
+    .bind(ronda ? "abierto" : "enviando", ctx.ahora, await huella(clave), ctx.ahora + HILO_MS, ctx.ahora, tareaId, ctx.espacio).run();
   return r.meta.changes ? clave : null;
 }
 /** Qué pasó con el disparo. Solo si seguro no salió vuelve a la cola; el hilo pudo entregar antes de que esto se apunte. */
@@ -127,14 +135,6 @@ export async function pasar(ctx, tareaId, a, de, campos = {}) {
     .bind(a, ...ks.map((k) => campos[k]), ctx.ahora, tareaId, ctx.espacio, ...de).run();
   if (!r.meta.changes) { await fila(ctx, tareaId); throw new Rechazo(409, "Esa tarea ya cambió de estado. Vuelve a mirarla."); }
   return ver(ctx, tareaId);
-}
-/** La siguiente tarea que corre por API (el agente o la tarea dicen «api»), de agentes y grupos encendidos. */
-export async function siguienteApi(db, ahora) {
-  return db
-    .prepare(`SELECT t.* FROM tareas t JOIN agentes a ON a.id = t.agente_id JOIN grupos g ON g.id = a.grupo_id
-      WHERE t.estado = 'cola' AND (t.para IS NULL OR t.para <= ?) AND a.activo = 1 AND g.activo = 1
-        AND (t.motor = 'api' OR (t.motor = '' AND a.motor = 'api')) ORDER BY ${ORDEN_TURNO.replace(/\b(aprobada|prioridad|limite|creada)\b/g, "t.$1")} LIMIT 1`)
-    .bind(ahora).first();
 }
 /** El reloj: lo programado que ya llegó pasa a la cola, y una reserva vencida devuelve su tarea a la cola. */
 export async function reloj(db, ahora) {

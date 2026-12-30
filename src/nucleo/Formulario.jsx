@@ -39,6 +39,7 @@ export function Campo({ clave, def, valor, alCambiar, listas }) {
     case "opcion": control = <select value={valor ?? ""} onChange={(e) => pon(e.target.value)}>{def.opciones.map((o) => <option key={o.valor} value={o.valor}>{o.nombre}</option>)}</select>; break;
     case "ref": control = <select value={valor ?? ""} onChange={(e) => pon(e.target.value || null)}>
       {!def.requerido && <option value="">{def.vacio || "Ninguno"}</option>}{def.requerido && !valor && <option value="">Elige…</option>}
+      {valor && !(listas[def.tabla] || []).some((x) => x.id === valor) && <option value={valor}>El de ahora (desactivado)</option>}
       {(listas[def.tabla] || []).map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select>; break;
     case "lista": {
       const v = valor || [];

@@ -71,7 +71,6 @@ export function construir(oficina, f) {
       const ka = marcar(pieza.grupo, "agente", a.id);
       const marcas = [];
       if (a.dato.lider) marcas.push({ clase: "esc-m-lider", titulo: "Lidera su grupo" });
-      if (a.dato.motor === "api") marcas.push({ clase: "esc-m-api", titulo: "Trabaja con IA por API" });
       if (a.dato.espera) marcas.push({ clase: "esc-m-espera", titulo: "Espera tu sí" });
       const ela = rotulo(pieza.grupo, 0, pieza.alto, -0.64, {
         tipo: "agente",

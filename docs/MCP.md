@@ -12,6 +12,7 @@ un agente va como `texto_del_agente`.
 | Herramienta | Quién | Para qué |
 |---|---|---|
 | `mandar` | dueño, mando | Una orden: se reparte por cliente y función y abre los hilos |
+| `chatear_con_agente`, `ver_chat` | dueño, mando | Conversar con un agente (IA de pago) y leer lo hablado |
 | `ver_pedidos`, `ver_pedido` | dueño, mando (con su clave, el hilo) | Cómo va, qué se habló y qué entregó |
 | `seguir_pedido` | dueño, mando | Contestar una pregunta o pedir cambios |
 | `avisar_avance`, `entregar_pedido` | el hilo, con la clave de su disparo | Devolver el trabajo a la oficina |
@@ -38,8 +39,11 @@ Ninguna aprueba, publica, paga, borra ni cambia la oficina.
 |---|---|
 | `ver_oficina` | Islas, grupos, agentes y cuántos borradores esperan |
 | `ver_tareas` | Las tareas, con su estado y resultado |
-| `crear_tarea` | Deja una tarea en la cola de un agente |
-| `pedir_al_agente` | Lo contesta ahora la IA por API (no gasta plan de Claude) |
+| `crear_tarea` | Una tarea para un agente: abre su hilo, o espera a su ronda |
+| `tomar_ronda` | Solo la tarea programada de un agente por rondas: toma lo que se le juntó |
+| `configurar_agente` | IA, modelo y esfuerzo del chat, modo, jefe, grupo e instrucciones |
+| `ver_ia`, `configurar_ia` | La IA general del chat. Las llaves no: se pegan en el panel |
+| `ver_automatizaciones`, `guardar_automatizacion`, `borrar_automatizacion` | Lo que corre a una hora, con todos sus parámetros |
 | `ver_aprobaciones` | Los borradores que esperan tu sí (solo leer) |
 | `encender_agente` | Enciende o apaga un agente |
 | `mover_cliente` | Mueve un cliente de isla |
@@ -48,7 +52,7 @@ Decir sí o no a un borrador no está: lo hace la persona en el panel.
 
 ## Añadir una herramienta
 
-En `worker/modulos/mcp/` (`agente.js`, `dueno.js`, `mando.js` o `sala.js`):
+En `worker/modulos/mcp/` (`agente.js`, `dueno.js`, `ajustes.js`, `mando.js` o `sala.js`):
 
 ```js
 { nombre: "…", para: "agente" /* o varios: ["dueno", "mando"] */, lee: true /* si no cambia nada */,

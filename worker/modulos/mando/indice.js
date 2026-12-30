@@ -5,7 +5,7 @@ import { leer } from "../sala/logica.js";
 import * as T from "../tareas/logica.js";
 import * as M from "./logica.js";
 
-const orden = (d) => ({ texto: d.instruccion, cliente: texto(d.cliente), agente: texto(d.agente), espera_el_si: d.espera_el_si === true, despues_de: texto(d.despues_de), marca: texto(d.marca) });
+const orden = (d) => ({ texto: d.instruccion, cliente: texto(d.cliente), agente: texto(d.agente), espera_el_si: d.espera_el_si === true, despues_de: texto(d.despues_de), marca: texto(d.marca), ahora: d.ahora === true });
 const texto = (x) => (typeof x === "string" ? x.slice(0, 400) : "");
 const ver = async (ctx, id) => ({ ...(await T.ver(ctx, id)), conversacion: await leer(ctx, { tarea_id: id }) });
 async function conLlave(ctx, req) {

@@ -63,6 +63,9 @@ iniciales, símbolo, o una imagen subida a R2).
 
 ## 4. Tres motores: con qué «piensa» cada tarea
 
+> **Cambió el 2026-12-30** (0090): son DOS. Chatear va por una IA de pago; toda tarea, por la suscripción de Claude. Ya
+> no hay motor por agente ni rutinas de fábrica. Lo vigente está en `docs/MANDO.md`; lo de abajo es el plan original.
+
 Cada rutina o tarea dice con qué motor corre. Es un dato, y se cambia por agente, por rutina o por tarea.
 
 | Motor | Qué es | Para qué | Gasta |

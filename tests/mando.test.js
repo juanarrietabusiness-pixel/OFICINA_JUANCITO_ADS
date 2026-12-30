@@ -204,7 +204,7 @@ describe("quién puede mandar", () => {
   it("cada llave ve lo suyo: ninguna aprueba, y la de trabajo no manda", async () => {
     const o = await conMando();
     const ve = async (l) => (await o.pedir("POST", "/mcp", { jsonrpc: "2.0", id: 1, method: "tools/list" }, { authorization: `Bearer ${l}` })).datos.result.tools.map((t) => t.name).sort();
-    expect(await ve(o.duet)).toEqual(["avisar_avance", "decir", "entregar_pedido", "leer_sala", "mandar", "seguir_pedido", "ver_oficina", "ver_pedido", "ver_pedidos"]);
+    expect(await ve(o.duet)).toEqual(["avisar_avance", "chatear_con_agente", "decir", "entregar_pedido", "leer_sala", "mandar", "seguir_pedido", "ver_chat", "ver_oficina", "ver_pedido", "ver_pedidos"]);
     expect(await ve(o.hilo)).toEqual(["avisar_avance", "entregar_pedido", "ver_pedido"]);
     expect((await o.mcp(o.hilo, "mandar", { instruccion: "Contenido de Rofer" })).error).not.toBe(false);
     expect((await o.pedir("POST", "/api/llaves", { nombre: "X", oficio: "jefe" })).estado).toBe(400);
@@ -235,11 +235,12 @@ describe("la hora y la sala", () => {
     await o.pedir("POST", "/api/rutinas", { agente_id: "ag_redactor", titulo: "Textos de Rofer", texto: "Escribe la semana", cliente_id: "cl_rofer", cuando: { tipo: "diaria", hora: "11:00" } }).then((r) => expect(r.estado, JSON.stringify(r.datos)).toBe(200));
     o.ahora += 24 * 3600_000; await o.reloj(); await o.reloj();
     expect(o.salieron.map((s) => s.a)).toEqual(["agredactor"]);
-    expect(o.salieron[0].texto).toContain("el horario que puso el dueño");
+    expect(o.salieron[0].texto).toContain("una automatización que puso el dueño");
   });
   it("«Hazlo ahora» en el panel lleva el pedido a su propio hilo", async () => {
-    const o = await conMando();
-    const t = (await o.pedir("POST", "/api/tareas", { titulo: "Post", texto: "Un post azul", agente_id: "ag_disenador" })).datos;
+    const o = await conMando({ destinos: ["ag_estratega"] });
+    const t = (await o.pedir("POST", "/api/tareas", { titulo: "Post", texto: "Un post azul", agente_id: "ag_estratega" })).datos;
+    expect([t.disparo, o.salieron.length]).toEqual(["", 0]); // va por rondas: sola no sale
     expect((await o.pedir("POST", `/api/tareas/${t.id}/ahora`)).datos).toMatchObject({ desperto: true, enlace: expect.stringContaining("claude.ai") });
     expect(o.salieron[0].texto).toContain("Un post azul");
   });

@@ -60,12 +60,11 @@ export async function urge(ctx, agente, limite) {
 }
 
 /** La decisión, pura: recibe los hechos y dice si se despierta y por qué. */
-export function decidir({ regla, urge, trabaja, motor, tieneDespertador, sesionViva }) {
+export function decidir({ regla, urge, trabaja, tieneDespertador, sesionViva }) {
   if (!regla) return { despertar: false, porque: "No hay una regla para esa situación." };
   if (!regla.despierta) return { despertar: false, porque: "Esa situación no despierta: espera a la próxima visita." };
   if (regla.solo_si_urge && !urge) return { despertar: false, porque: "No corre prisa: la próxima visita del agente llega a tiempo." };
   if (!trabaja) return { despertar: false, porque: "El agente o su grupo están apagados." };
-  if (motor !== "visita") return { despertar: false, porque: "Ese agente trabaja por API: no tiene sesión de Claude que despertar." };
   if (sesionViva) return { despertar: false, porque: "Ya hay una sesión de ese agente trabajando; lo verá al terminar lo que tiene." };
   if (!tieneDespertador) return { despertar: false, porque: "Ese agente no tiene despertador puesto: lo verá en su próxima visita." };
   return { despertar: true, porque: "" };
@@ -80,7 +79,7 @@ const ERRORES = { 400: "La tarea programada está en pausa en Claude.", 401: "La
 export async function despertarPorRegla(ctx, clave, agente, { urge: corre = false, motivo = "" } = {}) {
   const regla = await ctx.db.prepare("SELECT clave, despierta, solo_si_urge FROM reglas_despertar WHERE espacio_id = ? AND clave = ?").bind(ctx.espacio, clave).first();
   const d = await ctx.db.prepare("SELECT url, token_cifrado FROM despertadores WHERE agente_id = ? AND espacio_id = ?").bind(agente.id, ctx.espacio).first();
-  const v = decidir({ regla, urge: corre, trabaja: await trabaja(ctx, agente), motor: agente.motor, tieneDespertador: !!d, sesionViva: await reservaViva(ctx, agente.id) });
+  const v = decidir({ regla, urge: corre, trabaja: await trabaja(ctx, agente), tieneDespertador: !!d, sesionViva: await reservaViva(ctx, agente.id) });
   if (!v.despertar) return { desperto: false, porque: v.porque };
   // Se aparta antes de llamar: de dos «sí» a la vez, llama uno. Y no se repite en diez minutos.
   const ap = await ctx.db.prepare("UPDATE despertadores SET apartado = ? WHERE agente_id = ? AND espacio_id = ? AND apartado <= ?")
@@ -109,12 +108,11 @@ async function disparar(ctx, agente, d, texto, motivo) {
   return { desperto: estado === "ok", porque: detalle, enlace, duda };
 }
 
-/** Por qué un mensaje del chat NO saldría ahora mismo ("" = saldría). La pantalla lo enseña antes de escribir. */
-export async function puedePedido(ctx, agente) {
+/** Por qué algo del chat NO saldría ahora mismo ("" = saldría). Charlar no abre hilos: solo pide que esté encendido. */
+export async function puedePedido(ctx, agente, { charla = false } = {}) {
   if (!(await trabaja(ctx, agente))) return `${agente.nombre} o su grupo están apagados: enciéndelo para escribirle.`;
-  if (agente.motor !== "visita") return "";
-  if (!(await reglaDespierta(ctx, "chat"))) return "Escribir en el chat no abre hilos: está apagado en Ajustes → Despertar.";
-  return (await tieneDespertador(ctx, agente.id)) ? "" : `${agente.nombre} todavía no tiene su enlace y su llave de disparo: ponlos en Ajustes → Despertar.`;
+  if (charla || (await reglaDespierta(ctx, "chat"))) return "";
+  return "Mandar tareas desde el chat está apagado en Ajustes → Despertar.";
 }
 /** Un pedido con su texto: abre su propio hilo aunque haya otro trabajando (es otro pedido, no la misma cola). Decide el módulo mando. */
 export async function dispararPedido(ctx, destino, texto, motivo) {

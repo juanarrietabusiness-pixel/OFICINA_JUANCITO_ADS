@@ -9,15 +9,15 @@ import { clientes } from "../clientes/logica.js";
 import * as T from "../tareas/logica.js";
 import * as Ap from "../aprobaciones/logica.js";
 import { disparosDesde, dispararPedido, reglaDespierta, tieneDespertador } from "../despertar/logica.js";
-import { correr } from "../motores/logica.js";
 import { decir, leer, nuevasDelDueno } from "../sala/logica.js";
 import { REPARTIDOR } from "../../../compartido/campos.js";
 import { repartir } from "./reparto.js";
 import { textoDelPedido } from "./texto.js";
+export { tomarRonda } from "./ronda.js";
 
 const HORA = 3600_000, REPETIDA_MS = 3 * 60_000;
 export const FRENO = { tope_hora: 20, tope_dia: 80 };
-export const ORDEN_MAX = 2400;
+export const ORDEN_MAX = 3400;
 
 export const freno = (ctx) => leerAjuste(ctx, "mando", FRENO);
 export async function guardarFreno(ctx, d) {
@@ -38,11 +38,11 @@ async function frenado(ctx, n = 1) {
 const titulo = (t) => { const l = t.replace(/\s+/g, " ").trim(); return l.length > 90 ? `${l.slice(0, 89)}…` : l; };
 
 /** Una orden nueva. Devuelve los pedidos con su enlace, o con el motivo si alguno no salió. */
-export async function mandar(ctx, { texto, cliente = "", agente = "", espera_el_si = false, despues_de = "", marca = "", solo_plan = false }) {
+export async function mandar(ctx, { texto, cliente = "", agente = "", espera_el_si = false, despues_de = "", marca = "", solo_plan = false, ahora = false, regla = "mando" }) {
   const orden = String(texto || "").trim();
   if (!orden) throw new Rechazo(400, "Falta la instrucción.");
   if (orden.length > ORDEN_MAX) throw new Rechazo(400, `A la instrucción le sobran ${orden.length - ORDEN_MAX} letras (máximo ${ORDEN_MAX}).`);
-  if (!(await reglaDespierta(ctx, "mando"))) throw new Rechazo(409, "El mando está apagado en Ajustes → Despertar.");
+  if (!(await reglaDespierta(ctx, regla))) throw new Rechazo(409, `${regla === "chat" ? "Mandar tareas desde el chat" : "El mando"} está apagado en Ajustes → Despertar.`);
   if (despues_de) await T.ver(ctx, despues_de);
   if (solo_plan) return { plan: true, ...(await repartir(ctx, { texto: orden, cliente, agente })) };
 
@@ -59,11 +59,11 @@ export async function mandar(ctx, { texto, cliente = "", agente = "", espera_el_
   let r;
   try {
     r = await repartir(ctx, { texto: orden, cliente, agente });
-    const alto = await frenado(ctx, r.pasos.filter((p) => p.tras === null && p.agente.motor !== "api").length);
+    const alto = await frenado(ctx, r.pasos.filter((p) => p.tras === null && (ahora || p.agente.modo !== "ronda")).length);
     if (alto && !despues_de) throw new Rechazo(429, `${alto} No se abrió ninguno. Espera, o sube el tope en Ajustes → Despertar.`);
     for (const p of r.pasos) {
       const previa = p.tras === null ? despues_de || null : hechos[p.tras].id;
-      hechos.push(await crearPedido(ctx, { ...p, texto: p.parte && r.pasos.length > 1 ? `${p.parte}\n\nLa orden completa: ${orden}` : orden, necesita_ok: espera_el_si, orden_id: cual, despues_de: previa }));
+      hechos.push(await crearPedido(ctx, { ...p, texto: p.parte && r.pasos.length > 1 ? `${p.parte}\n\nLa orden completa: ${orden}` : orden, necesita_ok: espera_el_si, orden_id: cual, despues_de: previa, ahora }));
     }
   } catch (e) {
     if (!hechos.length) await ctx.db.prepare("DELETE FROM ordenes WHERE id = ?").bind(cual).run(); // corregida, se puede repetir ya
@@ -71,14 +71,14 @@ export async function mandar(ctx, { texto, cliente = "", agente = "", espera_el_
   }
   await ctx.db.prepare("UPDATE ordenes SET reparto = ? WHERE id = ?").bind(r.por, cual).run();
   await anotar(ctx, "mando", `Mandó «${titulo(orden)}»: ${r.pasos.map((p) => `${p.agente.nombre}${p.cliente ? ` · ${p.cliente.nombre}` : ""}`).join("; ")}`, cual);
-  await Promise.all(hechos.filter((t) => t.estado === "cola").map((t) => lanzar(ctx, t.id)));
-  return { pedidos: await deOrden(ctx, cual), omitidos: r.omitidos, por: r.por };
+  await Promise.all(hechos.filter((t) => t.estado === "cola" && t.disparo === "pendiente").map((t) => lanzar(ctx, t.id)));
+  return { pedidos: await deOrden(ctx, cual), omitidos: r.omitidos, por: r.por, orden_id: cual };
 }
-const deOrden = async (ctx, orden) => T.listar(ctx, { orden });
+export const deOrden = async (ctx, orden) => T.listar(ctx, { orden });
 
-export async function crearPedido(ctx, { agente, cliente, texto, necesita_ok = false, orden_id = null, despues_de = null }) {
+export async function crearPedido(ctx, { agente, cliente, texto, necesita_ok = false, orden_id = null, despues_de = null, delego = null, ahora = false }) {
   return T.crear(ctx, { titulo: titulo(texto), texto, agente_id: agente.id, cliente_id: cliente?.id || null, necesita_ok },
-    { por: ctx.quien, estado: despues_de ? "espera_previa" : "cola", mas: { disparo: "pendiente", orden_id, despues_de } });
+    { por: ctx.quien, estado: despues_de ? "espera_previa" : "cola", mas: { disparo: agente.modo === "ronda" && !ahora ? "ronda" : "pendiente", orden_id, despues_de, delego_id: delego?.id || null } });
 }
 /** Qué tarea programada abre el hilo: la del agente; si no tiene, la del cliente. La orden general, siempre la del cliente. */
 async function destinoDe(ctx, agente, cliente) {
@@ -93,11 +93,6 @@ export async function lanzar(ctx, tareaId) {
   const cliente = t.cliente_id ? await clientes.ver(ctx, t.cliente_id).catch(() => null) : null;
   const no = async (porque) => { await T.sinDisparo(ctx, t.id, porque); return { salio: false, porque }; };
   if (!(await trabaja(ctx, agente))) return no(`${agente.nombre} o su grupo están apagados.`);
-  if ((t.motor || agente.motor) === "api") {
-    await T.sinDisparo(ctx, t.id, "");
-    const r = await correr(ctx, t.id, agente);
-    return { salio: r.estado !== "fallida", porque: r.error };
-  }
   const destino = await destinoDe(ctx, agente, cliente);
   if (!destino) return no(`${[cliente, agente].filter((d) => d && d.id !== REPARTIDOR).map((d) => d.nombre).join(" y ") || agente.nombre}: sin su enlace y su llave de disparo. Ponlos en Ajustes → Despertar y pulsa «Hazlo ahora» en Tareas.`);
   const alto = await frenado(ctx);
@@ -107,11 +102,22 @@ export async function lanzar(ctx, tareaId) {
   const notas = await leer(ctx, { tarea_id: t.id, tope: 12 });
   await nuevasDelDueno(ctx, t.id); // van dentro del disparo: ya no son nuevas para ese hilo
   const previa = t.despues_de ? (await T.ver(ctx, t.despues_de).catch(() => null))?.resultado : null;
-  const quien = t.por.startsWith("mando:") ? `el dueño, por «${t.por.slice(6)}»` : t.por === "rutina" ? "el horario que puso el dueño" : "el dueño";
+  const quien = t.por.startsWith("mando:") ? `el dueño, por «${t.por.slice(6)}»` : t.por === "rutina" ? "una automatización que puso el dueño" : "el dueño";
   const texto = textoDelPedido({ tarea: notas.some((n) => n.de === "hilo") && t.resultado.length <= 2900 ? { ...t, resultado: "" } : t, agente, cliente, clave, quien, destino: destino.id, notas, previa });
   const r = await dispararPedido(ctx, destino, texto, `Pedido${cliente ? ` · ${cliente.nombre}` : ""}: ${t.titulo}`);
   await T.trasDisparo(ctx, t.id, r);
   return { salio: r.desperto, porque: r.porque, enlace: r.enlace, duda: r.duda };
+}
+/** Una tarea que ya está en la cola abre su hilo. null = se queda en la cola: va por rondas, o no hay quien lo abra. */
+export async function arrancar(ctx, t, { ya = false } = {}) {
+  if (!["cola", "programada"].includes(t.estado) || t.disparo === "pendiente") return null;
+  const agente = await agentes.ver(ctx, t.agente_id);
+  if ((!ya && agente.modo === "ronda") || !(await reglaDespierta(ctx, ya ? "ahora" : "mando"))) return null;
+  if (!(await destinoDe(ctx, agente, t.cliente_id ? { id: t.cliente_id } : null))) return null;
+  await T.pasar(ctx, t.id, t.estado, [t.estado], { disparo: "pendiente" });
+  if (t.estado === "programada") return null; // el reloj la lanza cuando llegue su fecha
+  const r = await lanzar(ctx, t.id);
+  return { desperto: r.salio, porque: r.porque, enlace: r.enlace };
 }
 /** El hilo devuelve su trabajo. Solo con la clave que viajó en su disparo. */
 export async function entregar(ctx, { pedido_id, clave, como, resultado }) {
@@ -138,8 +144,10 @@ export async function seguir(ctx, { pedido_id, mensaje, nuevo_hilo = false, nomb
   if (vivo) return { anotado: true, nota: "Su hilo sigue trabajando. Lo leerá al consultar el pedido o, como tarde, antes de poder entregarlo." };
   if (espera) return { anotado: true, nota: "Todavía no arranca. Lo leerá al empezar." };
   await Ap.reemplazar(ctx, t.id);
-  await T.pasar(ctx, t.id, "cola", ["pregunta", "hecha", "fallida", "cancelada", "cola", "espera_ok", "curso"], { disparo: "pendiente", disparo_detalle: "", enlace: "", error: "", terminada: null, empezada: null, aprobada: 0 });
+  const ronda = !nuevo_hilo && (await agentes.ver(ctx, t.agente_id)).modo === "ronda";
+  await T.pasar(ctx, t.id, "cola", ["pregunta", "hecha", "fallida", "cancelada", "cola", "espera_ok", "curso"], { disparo: ronda ? "ronda" : "pendiente", disparo_detalle: "", enlace: "", error: "", terminada: null, empezada: null, aprobada: 0 });
   await anotar(ctx, "mando", `Siguió «${t.titulo}»`, t.id);
+  if (ronda) return { anotado: true, nota: "Trabaja por rondas: lo tomará en la próxima. Para que lo haga ya, pide un hilo nuevo." };
   return { ...(await lanzar(ctx, t.id)), anotado: true };
 }
 /** El reloj: lanza lo pendiente (tareas programadas, el paso siguiente, lo aprobado). Pocas por vuelta. */

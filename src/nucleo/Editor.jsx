@@ -1,11 +1,11 @@
-// Crear o cambiar cualquier cosa de la oficina (isla, grupo, agente, cliente, tarea, tarea programada) en un diálogo.
+// Crear o cambiar cualquier cosa de la oficina (isla, grupo, agente, cliente, tarea, automatización) en un diálogo.
 import { useState } from "react";
 import { CAMPOS } from "../../compartido/campos.js";
 import { api } from "./api.js";
 import Formulario, { deFabrica } from "./Formulario.jsx";
 import { BotonAccion, BotonSeguro, Dialogo } from "./piezas.jsx";
 
-const NOMBRES = { islas: "isla", grupos: "grupo", agentes: "agente", clientes: "cliente", tareas: "tarea", rutinas: "tarea programada" };
+const NOMBRES = { islas: "isla", grupos: "grupo", agentes: "agente", clientes: "cliente", tareas: "tarea", rutinas: "automatización" };
 
 export default function Editor({ tabla, cosa, base, listas, alCerrar, alGuardar, sinBorrar }) {
   const campos = CAMPOS[tabla];

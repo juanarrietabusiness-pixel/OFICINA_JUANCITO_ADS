@@ -48,11 +48,13 @@ tests/             Pruebas en Node con una D1 de mentira (tests/ayudas/d1.js)
 ## Cómo sumar…
 
 - **Un módulo:** su carpeta en `worker/modulos/` con `indice.js` y `logica.js`, y una línea en `worker/modulos/indice.js`.
-- **Una herramienta MCP:** en `worker/modulos/mcp/` (`agente.js`, `dueno.js`, `mando.js`, `sala.js`), con una descripción que diga cuándo usarla y
+- **Una herramienta MCP:** en `worker/modulos/mcp/` (`agente.js`, `dueno.js`, `ajustes.js`, `mando.js`, `sala.js`), con una descripción que diga cuándo usarla y
   cuándo no, y una respuesta con `nota` y `que_sigue`.
 - **Una situación que despierta:** una fila en `reglas_despertar` (migración nueva) y quien la dispara llama a
   `despertarPorRegla`.
 - **Quien abra un hilo con un pedido** llama a `lanzar` de `mando/logica.js`: ahí están el freno, la clave y el no repetir.
+- **Un proveedor de IA para el chat:** su entrada en `compartido/ia.js` y cómo se le habla en `motores/proveedores.js`. El chat
+  conversa con IA de pago; una tarea va SIEMPRE por la suscripción de Claude (`mando`). No mezclar los dos motores.
 - **Una vista:** un archivo en `src/vistas/` y una línea en `VISTAS` de `src/App.jsx`.
 
 ## Interfaz
@@ -63,5 +65,5 @@ con `BotonAccion` (se ocupa y dice por qué falló). Probar a 390 px y a 1366 px
 
 ## Lo que no se ha probado contra el servicio real (dilo al entregar)
 
-El disparo de una tarea programada de Claude, la IA por API de Meta y de Anthropic, los prompts dentro de claude.ai, y
+El disparo de una tarea programada de Claude, el chat con llaves reales de Anthropic, OpenAI, xAI y Meta, una ronda en su hilo fijo, los prompts dentro de claude.ai, y
 la escena 3D en teléfonos reales.
