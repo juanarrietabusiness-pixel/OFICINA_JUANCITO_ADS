@@ -7,7 +7,7 @@ import { BotonAccion, Copiar, Dialogo } from "../../nucleo/piezas.jsx";
 export default function Claude({ oficina }) {
   const [guia, setGuia] = useState(null), [proyecto, setProyecto] = useState(""), [desp, setDesp] = useState([]);
   useEffect(() => { api("GET", "/api/despertar").then((d) => setDesp(d.despertadores)).catch(() => {}); }, []);
-  const conSesion = oficina.agentes.filter((a) => a.motor === "visita" && a.id !== REPARTIDOR);
+  const conSesion = oficina.agentes.filter((a) => a.id !== REPARTIDOR);
   return (
     <>
       <div className="tarj">
@@ -26,7 +26,7 @@ export default function Claude({ oficina }) {
           return (
             <div key={a.id} className="item" style={{ cursor: "default" }}>
               <span className="punto" style={{ background: a.color }} aria-hidden="true" />
-              <span className="crece">{a.nombre} {!a.activo && <span className="et">apagado</span>}<span className="mini dim" style={{ display: "block" }}>{d ? "Tiene despertador" : "Sin despertador: solo entra a su hora"}</span></span>
+              <span className="crece">{a.nombre}<span className="mini dim" style={{ display: "block" }}>{d ? "Tiene despertador" : "Sin despertador: solo entra a su hora"}</span></span>
               <BotonAccion clase="chico" ocupado="Preparando…" hacer={async () => setGuia({ agente: a, ...(await api("POST", `/api/guia/agente/${a.id}`)) })}>Prompt para Claude</BotonAccion>
             </div>
           );

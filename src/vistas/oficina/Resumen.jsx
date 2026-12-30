@@ -1,16 +1,12 @@
 // Sin nada elegido: toda la oficina en lista. Es también el camino para quien no usa la escena 3D.
-import { api } from "../../nucleo/api.js";
-import { Interruptor } from "../../nucleo/piezas.jsx";
-
-const cambiar = (tabla, cosa, datos, recargar) => api("PATCH", `/api/${tabla}/${cosa.id}`, { ...datos, version: cosa.version }).then(recargar).catch((e) => window.dispatchEvent(new CustomEvent("oficina:aviso", { detail: e.message })));
-
-export default function Resumen({ oficina, recargar, alSeleccionar, alCrear }) {
-  const enc = oficina.agentes.filter((a) => a.activo).length;
+export default function Resumen({ oficina, ir, alSeleccionar, alCrear }) {
+  const fuera = oficina.todos.agentes.length - oficina.agentes.length;
+  const jefe = (a) => oficina.agentes.find((x) => x.id === a.jefe_id)?.nombre;
   return (
     <>
       <div>
         <h2>La oficina</h2>
-        <p className="dim chico">{enc} de {oficina.agentes.length} agentes encendidos · {oficina.clientes.length} clientes en {oficina.islas.length} islas</p>
+        <p className="dim chico">{oficina.agentes.length} agentes · {oficina.clientes.length} clientes en {oficina.islas.length} islas</p>
       </div>
       <div className="fila">
         <button type="button" className="boton chico" onClick={() => alCrear("agentes", { grupo_id: oficina.grupos[0]?.id || null })}>+ Agente</button>
@@ -22,21 +18,21 @@ export default function Resumen({ oficina, recargar, alSeleccionar, alCrear }) {
         <section key={g.id} className="lista" aria-label={`Grupo ${g.nombre}`}>
           <div className="entre">
             <button type="button" className="boton plano chico" style={{ color: "var(--tx)", fontWeight: 600, paddingLeft: 0 }} onClick={() => alSeleccionar({ tipo: "grupo", id: g.id })}>
-              <span className="punto" style={{ background: g.color }} aria-hidden="true" />{g.nombre}{!g.visible && <span className="et">oculto</span>}{!g.activo && <span className="et rojo">deshabilitado</span>}
+              <span className="punto" style={{ background: g.color }} aria-hidden="true" />{g.nombre}{!g.visible && <span className="et">oculto</span>}
             </button>
           </div>
           {oficina.agentes.filter((a) => a.grupo_id === g.id).map((a) => (
             <div key={a.id} className="item" style={{ cursor: "default" }}>
               <button type="button" className="crece" style={{ background: "none", border: 0, textAlign: "left", cursor: "pointer", padding: 0, minHeight: 36 }} onClick={() => alSeleccionar({ tipo: "agente", id: a.id })}>
                 <span style={{ fontWeight: 600 }}>{a.nombre}</span>{" "}
-                {a.motor === "api" && <span className="et verde">API</span>} {!a.visible && <span className="et">oculto</span>} {a.espera && <span className="et oro">espera tu sí</span>} {a.ocupado && <span className="et azul">trabajando</span>}
-                <span className="mini dim" style={{ display: "block" }}>{a.puesto}</span>
+                {!a.visible && <span className="et">oculto</span>} {a.espera && <span className="et oro">espera tu sí</span>} {a.ocupado && <span className="et azul">trabajando</span>}
+                <span className="mini dim" style={{ display: "block" }}>{a.puesto}{jefe(a) ? ` · jefe: ${jefe(a)}` : ""}</span>
               </button>
-              <div style={{ width: 46 }}><Interruptor valor={a.activo} alCambiar={(v) => cambiar("agentes", a, { activo: v }, recargar)}><span className="mini" style={{ position: "absolute", left: -9999 }}>{a.nombre} encendido</span></Interruptor></div>
             </div>
           ))}
         </section>
       ))}
+      {fuera > 0 && <div><button type="button" className="boton plano chico" onClick={() => ir("ajustes", "agentes")}>{fuera} desactivado{fuera === 1 ? "" : "s"}: activarlos</button></div>}
       <section className="lista" aria-label="Islas">
         <h3>Islas de clientes</h3>
         {oficina.islas.map((i) => (

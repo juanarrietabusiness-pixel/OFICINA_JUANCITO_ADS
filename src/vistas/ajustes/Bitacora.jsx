@@ -7,7 +7,7 @@ export default function Bitacora({ oficina }) {
   const [lista, setLista] = useState(null), [error, setError] = useState("");
   const traer = async () => { try { setLista(await api("GET", "/api/bitacora")); setError(""); } catch (e) { setError(e.message); } };
   useEffect(() => { traer(); }, []);
-  const quien = (q) => q === "dueno" ? "Tú" : q === "dueno-mcp" ? "Tu Claude" : q === "motor-api" ? "IA por API" : q.startsWith("agente:") ? oficina.agentes.find((a) => a.id === q.slice(7))?.nombre || "Un agente" : "La oficina";
+  const quien = (q) => q === "dueno" ? "Tú" : q === "dueno-mcp" ? "Tu Claude" : q.startsWith("agente:") ? oficina.todos.agentes.find((a) => a.id === q.slice(7))?.nombre || "Un agente" : "La oficina";
   if (error) return <div className="aviso" role="alert">{error} <button type="button" className="boton chico" onClick={traer}>Reintentar</button></div>;
   if (!lista) return <p className="dim">Trayendo…</p>;
   return (

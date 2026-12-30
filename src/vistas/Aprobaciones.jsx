@@ -16,7 +16,7 @@ function Tarjeta({ ap, agente, alDecidir }) {
       <p className="mini dim">Lo que escribió el agente. Es su reporte: compruébalo antes de decir sí.</p>
       <div className="pre">{ap.borrador}</div>
       <label className="campo">Nota para el agente (opcional)<input type="text" value={nota} maxLength={1000} onChange={(e) => setNota(e.target.value)} /></label>
-      {agente?.motor === "visita" && <label className="fila chico" style={{ minHeight: "var(--tap)" }}><input type="checkbox" checked={urgente} onChange={(e) => setUrgente(e.target.checked)} style={{ width: 22, height: 22 }} /> Es urgente: despiértalo ahora en lugar de esperar su próxima visita</label>}
+      {<label className="fila chico" style={{ minHeight: "var(--tap)" }}><input type="checkbox" checked={urgente} onChange={(e) => setUrgente(e.target.checked)} style={{ width: 22, height: 22 }} /> Es urgente: despiértalo ahora en lugar de esperar su próxima visita</label>}
       <div className="fila">
         <BotonAccion clase="pri" hacer={() => decidir("si")}>Sí</BotonAccion>
         <BotonAccion clase="rojo" hacer={() => decidir("no")}>No</BotonAccion>
@@ -40,7 +40,7 @@ export default function Aprobaciones({ oficina, recargar }) {
       {error && <div className="aviso" role="alert">{error} <button type="button" className="boton chico" onClick={traer}>Reintentar</button></div>}
       {!lista && !error && <p className="dim">Trayendo…</p>}
       {lista && !lista.length && <p className="dim">Nada espera tu sí ahora.</p>}
-      {lista?.map((ap) => <Tarjeta key={ap.id} ap={ap} agente={oficina.agentes.find((a) => a.id === ap.agente_id)} alDecidir={alDecidir} />)}
+      {lista?.map((ap) => <Tarjeta key={ap.id} ap={ap} agente={oficina.todos.agentes.find((a) => a.id === ap.agente_id)} alDecidir={alDecidir} />)}
     </div>
   );
 }

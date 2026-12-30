@@ -15,7 +15,7 @@ export default function Mando({ oficina }) {
   useEffect(() => { traer(); const t = setInterval(() => { if (!document.hidden) traer(); }, 15_000); return () => clearInterval(t); }, []);
   // Cambiar la orden es otra orden; repetirla tras un fallo de red lleva la misma marca y no abre dos hilos.
   const pon = (x) => { marca.current = crypto.randomUUID(); setO({ ...o, ...x }); };
-  const nombre = (id) => [...oficina.agentes, ...oficina.clientes].find((x) => x.id === id)?.nombre;
+  const nombre = (id) => [...oficina.todos.agentes, ...oficina.clientes].find((x) => x.id === id)?.nombre;
   const mandar = async () => {
     setMal("");
     const r = await api("POST", "/api/mando", { ...o, marca: marca.current });
@@ -33,7 +33,7 @@ export default function Mando({ oficina }) {
           <select value={o.cliente} onChange={(e) => pon({ cliente: e.target.value })}><option value="">El que diga la orden</option><option value="todos">Todos los clientes</option>{oficina.clientes.filter((c) => c.activo).map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select>
         </label>
         <label className="campo">Agente
-          <select value={o.agente} onChange={(e) => pon({ agente: e.target.value })}><option value="">Que lo decida la oficina</option>{oficina.agentes.filter((a) => a.activo).map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}</select>
+          <select value={o.agente} onChange={(e) => pon({ agente: e.target.value })}><option value="">Que lo decida la oficina</option>{oficina.agentes.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}</select>
         </label>
         <Interruptor valor={o.espera_el_si} alCambiar={(v) => pon({ espera_el_si: v })}>Que espere mi sí antes de terminar</Interruptor>
         {mal && <div className="aviso" role="alert">{mal}</div>}

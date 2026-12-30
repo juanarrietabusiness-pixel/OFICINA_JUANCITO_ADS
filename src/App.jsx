@@ -8,20 +8,26 @@ const VISTAS = [
   { id: "oficina", nombre: "Oficina", icono: "⬡", Vista: lazy(() => import("./vistas/Oficina.jsx")) },
   { id: "mando", nombre: "Mando", icono: "➤", Vista: lazy(() => import("./vistas/Mando.jsx")) },
   { id: "tareas", nombre: "Tareas", icono: "☑", Vista: lazy(() => import("./vistas/Tareas.jsx")) },
-  { id: "programadas", nombre: "Programadas", icono: "◷", Vista: lazy(() => import("./vistas/Programadas.jsx")) },
+  { id: "programadas", nombre: "Automatizaciones", icono: "◷", Vista: lazy(() => import("./vistas/Programadas.jsx")) },
   { id: "aprobaciones", nombre: "Tu sí", icono: "✓", Vista: lazy(() => import("./vistas/Aprobaciones.jsx")) },
   { id: "ajustes", nombre: "Ajustes", icono: "⚙", Vista: lazy(() => import("./vistas/Ajustes.jsx")) },
 ];
 const vistaDeLaDireccion = () => VISTAS.find((v) => v.id === location.pathname.slice(1))?.id || "oficina";
 
+/** Lo desactivado no se ve en ninguna parte: `agentes` y `grupos` son solo lo vivo. En `todos` queda lo demás, para poner
+ *  nombre a lo que ya hicieron y para volver a activarlo en Ajustes → Agentes. */
+function soloLoVivo(o) {
+  const grupos = o.grupos.filter((g) => g.activo), ids = new Set(grupos.map((g) => g.id));
+  return { ...o, grupos, agentes: o.agentes.filter((a) => a.activo && ids.has(a.grupo_id)), todos: { grupos: o.grupos, agentes: o.agentes } };
+}
 export default function App() {
   const [dentro, setDentro] = useState(null);
   const [vista, setVista] = useState(vistaDeLaDireccion);
   const [oficina, setOficina] = useState(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(""), [parte, setParte] = useState(null); // la sección de Ajustes a la que se va
 
   const recargar = useCallback(async () => {
-    try { setOficina(await api("GET", "/api/oficina")); setError(""); }
+    try { setOficina(soloLoVivo(await api("GET", "/api/oficina"))); setError(""); }
     catch (e) { if (e.estado === 401) setDentro(false); else setError(e.message); }
   }, []);
   useEffect(() => { api("GET", "/api/sesion").then((s) => setDentro(s.dentro)).catch(() => setDentro(false)); }, []);
@@ -32,7 +38,7 @@ export default function App() {
     return () => clearInterval(t);
   }, [dentro, recargar]);
   useEffect(() => { const oir = () => setVista(vistaDeLaDireccion()); window.addEventListener("popstate", oir); return () => window.removeEventListener("popstate", oir); }, []);
-  const ir = (id) => { history.pushState(null, "", id === "oficina" ? "/" : `/${id}`); setVista(id); };
+  const ir = (id, seccion = null) => { setParte(seccion); history.pushState(null, "", id === "oficina" ? "/" : `/${id}`); setVista(id); };
 
   if (dentro === null) return <div className="pagina dim">Abriendo la oficina…</div>;
   if (!dentro) return <Entrar alEntrar={() => setDentro(true)} />;
@@ -47,7 +53,7 @@ export default function App() {
       <header className="cabecera"><span className="marca">Oficina · Juancito Ads</span><nav className="nav" aria-label="Secciones">{botones}</nav></header>
       <main className="cuerpo">
         {error && <div className="pagina"><div className="aviso" role="alert">{error} <button type="button" className="boton chico" onClick={recargar}>Reintentar</button></div></div>}
-        {oficina ? <Suspense fallback={<div className="pagina dim">Cargando…</div>}><actual.Vista oficina={oficina} recargar={recargar} ir={ir} /></Suspense> : !error && <div className="pagina dim">Trayendo la oficina…</div>}
+        {oficina ? <Suspense fallback={<div className="pagina dim">Cargando…</div>}><actual.Vista oficina={oficina} recargar={recargar} ir={ir} parte={parte} /></Suspense> : !error && <div className="pagina dim">Trayendo la oficina…</div>}
       </main>
       <nav className="nav-abajo" aria-label="Secciones">{botones}</nav>
       <Avisos />

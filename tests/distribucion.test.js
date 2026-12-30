@@ -9,7 +9,7 @@ const cliente = (id, isla_id, extra = {}) => ({
 });
 const grupo = (id, extra = {}) => ({ id, nombre: "Grupo " + id, color: "#35C98E", orden: id, visible: true, activo: true, ...extra });
 const agente = (id, grupo_id, extra = {}) => ({
-  id, nombre: "Agente " + id, puesto: "", grupo_id, motor: "visita", requiere: "", alcance_islas: [], color: "#FF8A3D",
+  id, nombre: "Agente " + id, puesto: "", grupo_id, requiere: "", alcance_islas: [], color: "#FF8A3D",
   lider: false, activo: true, visible: true, orden: id, ...extra,
 });
 const varios = (n, f) => Array.from({ length: n }, (_, i) => f(i + 1));
@@ -89,6 +89,12 @@ describe("la sede", () => {
       grupos: [grupo(1), grupo(2, { visible: false })],
       agentes: [agente(1, 1), agente(2, 2), agente(3, 1, { visible: false }), agente(4, 99)],
     });
+    expect(d.grupos.map((g) => g.id)).toEqual([1]);
+    expect(escritorios(d).map((a) => a.id)).toEqual([1]);
+  });
+
+  it("un agente desactivado no se dibuja, ni un grupo desactivado con los suyos", () => {
+    const d = distribuir({ grupos: [grupo(1), grupo(2, { activo: false })], agentes: [agente(1, 1), agente(2, 1, { activo: false }), agente(3, 2)] });
     expect(d.grupos.map((g) => g.id)).toEqual([1]);
     expect(escritorios(d).map((a) => a.id)).toEqual([1]);
   });

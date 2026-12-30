@@ -1,9 +1,11 @@
 // Los campos de cada cosa de la oficina, en UN sitio. El servidor valida con esto y la pantalla dibuja el
 // formulario con esto: un campo nuevo es una línea aquí.
 // tipo: texto | largo | entero | bool | color | opcion | ref | lista | fecha
-export const MOTORES = [
-  { valor: "visita", nombre: "Sesión de Claude" },
-  { valor: "api", nombre: "IA por API (sin plan de Claude)" },
+import { ESFUERZOS, PROVEEDORES_IA } from "./ia.js";
+
+export const MODOS = [
+  { valor: "momento", nombre: "Al momento: cada tarea abre su hilo" },
+  { valor: "ronda", nombre: "Por rondas: las tareas esperan a su ronda" },
 ];
 export const REQUIERE = [
   { valor: "", nombre: "Cualquier cliente" },
@@ -66,7 +68,12 @@ export const CAMPOS = {
     grupo_id: { tipo: "ref", nombre: "Grupo", tabla: "grupos", requerido: true },
     hace: { tipo: "largo", nombre: "Qué hace", max: 400 },
     instrucciones: { tipo: "largo", nombre: "Instrucciones fijas", max: 4000 },
-    motor: { tipo: "opcion", nombre: "Con qué trabaja", opciones: MOTORES, defecto: "visita" },
+    jefe_id: { tipo: "ref", nombre: "Su jefe (quien le delega)", tabla: "agentes", vacio: "Nadie" },
+    modo: { tipo: "opcion", nombre: "Cuándo hace sus tareas", opciones: MODOS, defecto: "momento" },
+    ronda_texto: { tipo: "largo", nombre: "Qué hace en cada ronda, aunque no tenga tareas", max: 1500 },
+    chat_proveedor: { tipo: "opcion", nombre: "IA de pago para chatear", opciones: [{ valor: "", nombre: "La general" }, ...Object.entries(PROVEEDORES_IA).map(([valor, p]) => ({ valor, nombre: p.nombre }))], defecto: "" },
+    chat_modelo: { tipo: "texto", nombre: "Modelo del chat (vacío: el general)", max: 60 },
+    chat_esfuerzo: { tipo: "opcion", nombre: "Esfuerzo del chat", opciones: [{ valor: "", nombre: "El general" }, ...ESFUERZOS], defecto: "" },
     requiere: { tipo: "opcion", nombre: "A qué clientes atiende", opciones: REQUIERE, defecto: "" },
     alcance_islas: { tipo: "lista", nombre: "Islas que atiende", tabla: "islas", vacio: "Todas las islas" },
     herramientas: { tipo: "largo", nombre: "Herramientas del calendario que usa", max: 600 },
@@ -83,18 +90,16 @@ export const CAMPOS = {
     agente_id: { tipo: "ref", nombre: "Agente", tabla: "agentes", requerido: true },
     cliente_id: { tipo: "ref", nombre: "Cliente", tabla: "clientes", vacio: "Todos los que atiende" },
     cuando: { tipo: "cuando", nombre: "Cuándo", requerido: true },
-    motor: { tipo: "opcion", nombre: "Con qué corre", opciones: [{ valor: "", nombre: "Lo del agente" }, ...MOTORES], defecto: "" },
     prioridad: { tipo: "opcion", nombre: "Prioridad", opciones: PRIORIDADES, defecto: "media" },
     necesita_ok: { tipo: "bool", nombre: "Espera tu sí antes de terminar", defecto: true },
     pausada: { tipo: "bool", nombre: "En pausa", defecto: false },
   },
   tareas: {
     titulo: { tipo: "texto", nombre: "Título", max: 90, requerido: true },
-    texto: { tipo: "largo", nombre: "Qué hay que hacer", max: 3000 },
+    texto: { tipo: "largo", nombre: "Qué hay que hacer", max: 4000 },
     agente_id: { tipo: "ref", nombre: "Agente", tabla: "agentes", requerido: true },
     cliente_id: { tipo: "ref", nombre: "Cliente", tabla: "clientes", vacio: "Ninguno" },
     prioridad: { tipo: "opcion", nombre: "Prioridad", opciones: PRIORIDADES, defecto: "media" },
-    motor: { tipo: "opcion", nombre: "Con qué corre", opciones: [{ valor: "", nombre: "Lo del agente" }, ...MOTORES], defecto: "" },
     necesita_ok: { tipo: "bool", nombre: "Espera tu sí antes de terminar", defecto: true },
     para: { tipo: "fecha", nombre: "Arranca el" },
     limite: { tipo: "fecha", nombre: "Fecha límite" },
@@ -133,4 +138,14 @@ export function atiende(agente, cliente) {
   const islas = agente.alcance_islas || [];
   if (islas.length && !islas.includes(cliente.isla_id)) return false;
   return true;
+}
+/** Todos los que dependen de un jefe, directos o no. Un círculo mal puesto no lo cuelga. */
+export function equipoDe(jefeId, agentes) {
+  const vistos = new Set([jefeId]), equipo = [];
+  for (let nivel = [jefeId]; nivel.length;) {
+    const suyos = agentes.filter((a) => nivel.includes(a.jefe_id) && !vistos.has(a.id));
+    for (const a of suyos) { vistos.add(a.id); equipo.push(a); }
+    nivel = suyos.map((a) => a.id);
+  }
+  return equipo;
 }

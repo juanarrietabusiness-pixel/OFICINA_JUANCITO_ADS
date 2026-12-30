@@ -9,7 +9,7 @@ import { anotar } from "../../nucleo/bitacora.js";
 export default {
   nombre: "guia",
   rutas: [
-    { metodo: "GET", ruta: "/api/guia/proyecto", hacer: async (ctx) => ({ prompt: G.promptProyecto((await agentes.listar(ctx)).filter((a) => a.activo && a.motor === "visita" && a.id !== REPARTIDOR)) }) },
+    { metodo: "GET", ruta: "/api/guia/proyecto", hacer: async (ctx) => ({ prompt: G.promptProyecto((await agentes.listar(ctx)).filter((a) => a.activo && a.id !== REPARTIDOR)) }) },
     { metodo: "GET", ruta: "/api/guia/cliente/:id", hacer: async (ctx, _r, p) => ({ instruccion: G.instruccionCliente(await clientes.ver(ctx, p.id)) }) },
     // Genera una llave NUEVA para ese agente y devuelve el prompt con su dirección. La llave se ve esta única vez.
     { metodo: "POST", ruta: "/api/guia/agente/:id", hacer: async (ctx, req, p) => {

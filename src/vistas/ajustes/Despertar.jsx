@@ -10,7 +10,7 @@ export default function Despertar({ oficina }) {
   const [url, setUrl] = useState(""), [token, setToken] = useState(""), [mal, setMal] = useState("");
   const traer = async () => { try { setD(await api("GET", "/api/despertar")); setError(""); } catch (e) { setError(e.message); } };
   useEffect(() => { traer(); }, []);
-  const nombre = (id) => [...oficina.agentes, ...oficina.clientes].find((a) => a.id === id)?.nombre || id;
+  const nombre = (id) => [...oficina.todos.agentes, ...oficina.clientes].find((a) => a.id === id)?.nombre || id;
   const fila = (tipo) => (a) => {
     const x = d.despertadores.find((y) => y.agente_id === a.id);
     return (
@@ -41,7 +41,7 @@ export default function Despertar({ oficina }) {
       <div className="lista">{oficina.clientes.filter((c) => c.activo).map(fila("cliente"))}</div>
       <h3>El despertador de cada agente</h3>
       <p className="chico dim">Por aquí salen los pedidos de una sola función («un carrusel de…»). Si un agente no lo tiene, el pedido sale por el del cliente.</p>
-      <div className="lista">{oficina.agentes.filter((a) => a.motor === "visita" && a.id !== REPARTIDOR).map(fila("agente"))}</div>
+      <div className="lista">{oficina.agentes.filter((a) => a.id !== REPARTIDOR).map(fila("agente"))}</div>
       {d.historial.length > 0 && <div className="tarj"><h3>Últimos despertares</h3>
         {d.historial.slice(0, 12).map((h) => <p key={h.id} className="chico"><span className={`et ${h.resultado === "ok" ? "verde" : "rojo"}`}>{h.resultado === "ok" ? "despertó" : "no pudo"}</span> {nombre(h.agente_id)} · {fechaTexto(h.cuando)} · <span className="dim">{h.motivo}{h.detalle ? ` — ${h.detalle}` : ""}</span></p>)}</div>}
       {poner && (

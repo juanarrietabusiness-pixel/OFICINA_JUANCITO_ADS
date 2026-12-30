@@ -15,7 +15,7 @@ export default function Llaves({ oficina }) {
   const [oficio, setOficio] = useState("mando"), [nombreNuevo, setNombreNuevo] = useState("");
   const traer = async () => { try { setLista(await api("GET", "/api/llaves")); setError(""); } catch (e) { setError(e.message); } };
   useEffect(() => { traer(); }, []);
-  const nombre = (l) => (l.agente_id ? oficina.agentes.find((a) => a.id === l.agente_id)?.nombre || "(agente borrado)" : OFICIOS[l.oficio || "dueno"][0]);
+  const nombre = (l) => (l.agente_id ? oficina.todos.agentes.find((a) => a.id === l.agente_id)?.nombre || "(agente borrado)" : OFICIOS[l.oficio || "dueno"][0]);
   return (
     <>
       <div className="tarj">

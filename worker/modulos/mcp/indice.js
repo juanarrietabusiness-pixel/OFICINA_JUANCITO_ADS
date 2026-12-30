@@ -4,11 +4,12 @@ import { json } from "../../nucleo/respuesta.js";
 import { reconocer } from "../llaves/logica.js";
 import { atender } from "./protocolo.js";
 import { DE_AGENTE } from "./agente.js";
+import { DE_AJUSTES } from "./ajustes.js";
 import { DE_DUENO } from "./dueno.js";
 import { DE_MANDO } from "./mando.js";
 import { DE_SALA } from "./sala.js";
 
-export const HERRAMIENTAS = [...DE_MANDO, ...DE_AGENTE, ...DE_DUENO, ...DE_SALA];
+export const HERRAMIENTAS = [...DE_MANDO, ...DE_AGENTE, ...DE_DUENO, ...DE_AJUSTES, ...DE_SALA];
 
 export async function puertaMcp(base, req, camino) {
   if (req.method !== "POST") return json({ error: "El MCP de la oficina se usa por POST." }, 405, { allow: "POST" });

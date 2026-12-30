@@ -1,6 +1,6 @@
-// El chat con un agente: qué viaja en el disparo, qué se guarda y qué pasa cuando no sale.
+// El chat con un agente: conversar (IA de pago) y mandarle una tarea (suscripción de Claude). Qué viaja, qué se guarda y qué pasa cuando no sale.
 import { describe, expect, it } from "vitest";
-import { oficina, ENV } from "./ayudas/d1.js";
+import { oficina } from "./ayudas/d1.js";
 import { clienteNombrado } from "../compartido/campos.js";
 
 const FIRE = "https://api.anthropic.com/v1/claude_code/routines/trig_abc123/fire";
@@ -13,11 +13,11 @@ async function conChat(respuesta = responde({ type: "routine_fire", claude_code_
   const salieron = [];
   await o.pedir("PUT", "/api/despertar/agente/ag_disenador", { url: FIRE, token: "t".repeat(40) });
   o.traer = async (url, op) => { salieron.push(JSON.parse(op.body).text); return respuesta(url, op); };
-  o.escribir = (n, datos, ag = "ag_disenador") => o.pedir("POST", `/api/chat/${ag}`, { envio: envio(n), ...datos });
+  o.escribir = (n, datos, ag = "ag_disenador") => o.pedir("POST", `/api/chat/${ag}`, { envio: envio(n), como: "tarea", ...datos });
   return { o, salieron };
 }
 
-describe("el chat con un agente de sesión", () => {
+describe("mandar una tarea desde el chat", () => {
   it("dispara con el cliente y el pedido, y guarda el enlace del hilo; el pedido no espera otra vez en la cola", async () => {
     const { o, salieron } = await conChat();
     const r = await o.escribir(1, { texto: "Hazme el contenido de D'CASA", cliente_id: "cl_dcasa" });
@@ -67,8 +67,9 @@ describe("el chat con un agente de sesión", () => {
   });
   it("avisa antes de escribir: sin llave de disparo, apagado o con la regla apagada; y no dispara", async () => {
     const { o, salieron } = await conChat();
-    expect((await o.pedir("GET", "/api/chat/ag_disenador")).datos.aviso).toBe("");
-    expect((await o.pedir("GET", "/api/chat/ag_redactor")).datos.aviso).toContain("llave de disparo");
+    expect((await o.pedir("GET", "/api/chat/ag_disenador")).datos).toMatchObject({ aviso_tarea: "", aviso: expect.stringContaining("API y tokens") });
+    expect((await o.escribir(9, { texto: "A" }, "ag_redactor")).datos.mensajes[0]).toMatchObject({ estado: "no_salio", detalle: expect.stringContaining("llave de disparo") });
+    expect((await o.pedir("GET", "/api/tareas?estado=abiertas")).datos).toEqual([]); // lo que no salió no se queda esperando
     await o.pedir("PATCH", "/api/despertar/reglas/chat", { despierta: false });
     expect((await o.escribir(1, { texto: "A" })).datos.mensajes[0].detalle).toContain("apagado en Ajustes");
     await o.pedir("PATCH", "/api/despertar/reglas/chat", { despierta: true });
@@ -91,21 +92,6 @@ describe("el chat con un agente de sesión", () => {
     await o.escribir(1, { texto: "A" });
     o.db._db.exec("UPDATE mensajes SET espacio_id = 'otro'");
     expect((await o.pedir("GET", "/api/chat/ag_disenador")).datos.mensajes).toEqual([]);
-  });
-});
-
-describe("el chat con un agente por API", () => {
-  it("contesta ahí mismo y recuerda lo hablado; apagada la IA, dice por qué", async () => {
-    const o = await oficina({ env: { ...ENV, META_API_KEY: "k" } });
-    const vistos = [];
-    o.traer = async (_u, op) => { vistos.push(JSON.parse(op.body).messages[0].content); return Response.json({ content: [{ type: "text", text: "Todo en orden." }] }); };
-    const di = (n, texto) => o.pedir("POST", "/api/chat/ag_supervisor", { envio: envio(n), texto });
-    expect((await di(1, "¿Cómo va?")).datos.mensajes[0]).toMatchObject({ estado: "no_salio", detalle: expect.stringContaining("apagada") });
-    await o.pedir("PUT", "/api/ia", { encendido: true, proveedor: "meta", modelo: "muse-ember-1.1", tope_llamadas_dia: 5 });
-    await di(2, "¿Y ahora?");
-    const r = await di(3, "Repite eso");
-    expect(r.datos.mensajes.slice(-2)).toMatchObject([{ de: "dueno", estado: "contestado" }, { de: "agente", texto: "Todo en orden." }]);
-    expect(vistos[1]).toContain("SUPERVISOR: Todo en orden.");
   });
 });
 

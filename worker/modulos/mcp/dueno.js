@@ -7,35 +7,26 @@ import { islas } from "../islas/logica.js";
 import { foto } from "../oficina/logica.js";
 import { listar as aprobaciones } from "../aprobaciones/logica.js";
 import { despertadores } from "../despertar/logica.js";
-import { correr } from "../motores/logica.js";
+import { arrancar } from "../mando/logica.js";
+import { B, S, agentePorNombre, clientePorNombre } from "./comun.js";
 import { anotar } from "../../nucleo/bitacora.js";
 import { Rechazo } from "../../nucleo/respuesta.js";
 import { ESTADOS_TAREA } from "../../../compartido/campos.js";
 
-const S = (maxLength, description) => ({ type: "string", maxLength, description });
-const B = (description) => ({ type: "boolean", description });
-async function agentePorNombre(ctx, nombre) {
-  const f = await ctx.db.prepare("SELECT id FROM agentes WHERE espacio_id = ? AND (id = ? OR nombre = ? COLLATE NOCASE)").bind(ctx.espacio, nombre, nombre.trim()).first();
-  if (!f) throw new Rechazo(400, `No hay un agente llamado «${nombre}». Mira ver_oficina.`);
-  return agentes.ver(ctx, f.id);
-}
-async function clientePorNombre(ctx, nombre) {
-  const f = await ctx.db.prepare("SELECT id FROM clientes WHERE espacio_id = ? AND (id = ? OR nombre = ? COLLATE NOCASE OR calendario_ref = ? COLLATE NOCASE)").bind(ctx.espacio, nombre, nombre.trim(), nombre.trim()).first();
-  if (!f) throw new Rechazo(400, `No hay un cliente llamado «${nombre}». Mira ver_oficina.`);
-  return clientes.ver(ctx, f.id);
-}
-
 export const DE_DUENO = [
   { nombre: "ver_oficina", para: ["dueno", "mando"], lee: true, propiedades: {},
-    descripcion: "EMPIEZA POR AQUÍ. Toda la oficina: islas con sus clientes, grupos con sus agentes (encendido, con qué trabaja, qué tiene en cola) y cuántos borradores esperan el sí.",
+    descripcion: "EMPIEZA POR AQUÍ. Toda la oficina: islas con sus clientes, grupos con sus agentes (quién es su jefe, si trabaja al momento o por rondas, qué tiene en cola) y cuántos borradores esperan el sí.",
     hacer: async (ctx) => {
       const f = await foto(ctx);
+      const nombre = new Map(f.agentes.map((a) => [a.id, a.nombre]));
+      const vivos = f.agentes.filter((a) => a.activo && f.grupos.some((g) => g.id === a.grupo_id && g.activo));
       const listos = new Set((await despertadores(ctx)).map((d) => d.agente_id));
-      return { nota: `${f.agentes.filter((a) => a.activo).length} agentes encendidos de ${f.agentes.length}. ${f.esperan_tu_si} borrador(es) esperan el sí del dueño.`,
+      return { nota: `${vivos.length} agentes encendidos de ${f.agentes.length}. ${f.esperan_tu_si} borrador(es) esperan el sí del dueño.`,
         islas: f.islas.map((i) => ({ nombre: i.nombre, visible: i.visible, clientes: f.clientes.filter((c) => c.isla_id === i.id).map((c) => c.nombre) })),
         clientes_con_su_propio_hilo: f.clientes.filter((c) => listos.has(c.id)).map((c) => c.nombre),
         sin_isla: f.clientes.filter((c) => !c.isla_id).map((c) => c.nombre),
-        grupos: f.grupos.map((g) => ({ nombre: g.nombre, activo: g.activo, agentes: f.agentes.filter((a) => a.grupo_id === g.id).map((a) => ({ nombre: a.nombre, puesto: a.puesto, encendido: a.activo, trabaja_con: a.motor === "api" ? "IA por API" : "sesión de Claude", abre_hilos: listos.has(a.id), tareas: a.cuenta })) })),
+        grupos: f.grupos.filter((g) => g.activo).map((g) => ({ nombre: g.nombre, agentes: vivos.filter((a) => a.grupo_id === g.id).map((a) => ({ nombre: a.nombre, puesto: a.puesto, jefe: nombre.get(a.jefe_id), trabaja: a.modo === "ronda" ? "por rondas" : "al momento", abre_hilos: listos.has(a.id), tareas: a.cuenta })) })),
+        desactivados: f.agentes.filter((a) => !vivos.includes(a)).map((a) => a.nombre),
         que_sigue: "mandar para que alguien haga algo; ver_pedidos para seguirlo." };
     } },
   { nombre: "ver_tareas", para: "dueno", lee: true, propiedades: { estado: { type: "string", enum: ["abiertas", ...Object.keys(ESTADOS_TAREA)], description: "Por defecto, las abiertas." }, agente: S(40, "Nombre del agente, para ver solo las suyas.") },
@@ -50,22 +41,14 @@ export const DE_DUENO = [
   { nombre: "crear_tarea", para: "dueno",
     propiedades: { agente: S(40, "Nombre del agente (por ejemplo REDACTOR)."), titulo: S(90, "La tarea, en una línea."), texto: S(3000, "Qué hay que hacer, como lo diría el dueño."), cliente: S(60, "Nombre del cliente, si es de uno."), prioridad: { type: "string", enum: ["alta", "media", "baja"] }, espera_el_si: B("Por defecto true: el agente deja todo preparado y espera el sí del dueño.") },
     requeridos: ["agente", "titulo", "texto"],
-    descripcion: "Deja una tarea en la cola de un agente. La hará en su próxima visita (o por API si ese agente trabaja así). Úsala solo cuando el dueño te lo pidió. No abre ningún hilo: para que se haga ahora, usa mandar.",
+    descripcion: "Crea una tarea para un agente concreto, con su título, su prioridad y si espera el sí. Si el agente trabaja al momento y tiene su enlace de disparo, abre su hilo ya (gasta del plan de Claude); si va por rondas, la toma en la próxima. Úsala solo cuando el dueño te lo pidió. Si no sabes a quién le toca, usa mandar.",
     hacer: async (ctx, a) => {
       const ag = await agentePorNombre(ctx, a.agente);
       const cl = a.cliente ? await clientePorNombre(ctx, a.cliente) : null;
       const t = await T.crear(ctx, { titulo: a.titulo, texto: a.texto, agente_id: ag.id, cliente_id: cl?.id || null, prioridad: a.prioridad || "media", necesita_ok: a.espera_el_si !== false });
       await anotar(ctx, "tarea", `Creó por MCP la tarea «${t.titulo}» para ${ag.nombre}`, t.id);
-      return { nota: `Quedó en la cola de ${ag.nombre}.`, tarea_id: t.id, que_sigue: "ver_tareas para seguirla." };
-    } },
-  { nombre: "pedir_al_agente", para: "dueno", propiedades: { agente: S(40, "Nombre del agente."), pedido: S(3000, "Qué le pides.") }, requeridos: ["agente", "pedido"],
-    descripcion: "Le PREGUNTA algo a un agente y lo contesta AHORA la IA por API de la oficina (no gasta plan de Claude). Solo sirve para leer y resumir el estado de la oficina. Para que alguien HAGA algo (contenido, textos, piezas, videos, revisiones) usa mandar: esta no toca el calendario. Si la IA por API está apagada, lo dice.",
-    hacer: async (ctx, a) => {
-      const ag = await agentePorNombre(ctx, a.agente);
-      const t = await T.crear(ctx, { titulo: a.pedido.slice(0, 90), texto: a.pedido, agente_id: ag.id, motor: "api", necesita_ok: false });
-      const r = await correr(ctx, t.id, ag);
-      if (r.estado !== "hecha") throw new Rechazo(502, r.error || "No se pudo.");
-      return { nota: `Lo contestó ${ag.nombre} por API.`, texto_del_agente: r.resultado, que_sigue: "Es un reporte por comprobar." };
+      const r = await arrancar(ctx, t);
+      return { nota: r?.desperto ? `${ag.nombre} ya la está haciendo en su hilo.` : `Quedó en la cola de ${ag.nombre}${r ? `: ${r.porque}` : ag.modo === "ronda" ? ": la toma en su próxima ronda." : ". No tiene enlace de disparo: no se abrió hilo."}`, tarea_id: t.id, enlace: r?.enlace || undefined, que_sigue: "ver_pedido o ver_tareas para seguirla." };
     } },
   { nombre: "ver_aprobaciones", para: "dueno", lee: true, propiedades: {},
     descripcion: "Los borradores que esperan el sí del dueño. Solo se leen: decidir lo hace la persona en el panel.",
@@ -74,7 +57,7 @@ export const DE_DUENO = [
       return { nota: `${l.length} por decidir.`, aprobaciones: l.map((x) => ({ titulo: x.titulo, riesgo: x.riesgo, estado: x.estado, texto_del_agente: x.borrador.slice(0, 1500) })), que_sigue: "El dueño decide en el panel de la oficina." };
     } },
   { nombre: "encender_agente", para: "dueno", propiedades: { agente: S(40, "Nombre del agente."), encendido: B("true lo enciende, false lo apaga.") }, requeridos: ["agente", "encendido"],
-    descripcion: "Enciende o apaga un agente. Apagado no recibe tareas programadas ni aparece en ningún turno; sus tareas quedan guardadas. Solo cuando el dueño lo pidió.",
+    descripcion: "Enciende o apaga un agente. Apagado no se ve en la oficina, no recibe automatizaciones ni aparece en ningún turno; sus tareas quedan guardadas. Solo cuando el dueño lo pidió.",
     hacer: async (ctx, a) => {
       const ag = await agentePorNombre(ctx, a.agente);
       await agentes.cambiar(ctx, ag.id, { activo: a.encendido, version: ag.version });

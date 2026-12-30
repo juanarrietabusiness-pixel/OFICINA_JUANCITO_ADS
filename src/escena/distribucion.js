@@ -165,9 +165,10 @@ function distribuirAnillo(oficina, radioPlaza) {
  */
 export function distribuir(oficina = {}) {
   const o = oficina || {};
-  const grupos = visibles(o.grupos);
+  const vivos = (l) => visibles(l).filter((x) => x.activo !== false); // lo desactivado no se dibuja
+  const grupos = vivos(o.grupos);
   const ids = new Set(grupos.map((g) => g.id));
-  const agentes = visibles(o.agentes).filter((a) => ids.has(a.grupo_id));
+  const agentes = vivos(o.agentes).filter((a) => ids.has(a.grupo_id));
   const sede = distribuirSede(grupos, agentes);
   const radioPlaza = sede.grupos.length ? sede.radio + M.plaza : 0;
   const anillo = distribuirAnillo(o, radioPlaza);

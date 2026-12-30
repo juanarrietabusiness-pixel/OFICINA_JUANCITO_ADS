@@ -1,4 +1,4 @@
-// Cuándo se despierta una sesión de Claude y cuándo se espera. Y la IA por API.
+// Cuándo se despierta una sesión de Claude y cuándo se espera. 
 import { describe, expect, it } from "vitest";
 import { oficina, ENV } from "./ayudas/d1.js";
 import { decidir } from "../worker/modulos/despertar/logica.js";
@@ -11,6 +11,7 @@ async function conDespertador(o, agente = "ag_redactor") {
   const llamadas = [];
   o.traer = async (url, opciones) => { llamadas.push({ url, opciones }); return new Response("{}", { status: 200 }); };
   expect((await o.pedir("PUT", `/api/despertar/agente/${agente}`, { url: URL_OK, token: TOKEN })).estado).toBe(200);
+  await o.pedir("PATCH", "/api/despertar/reglas/mando", { despierta: false }); // sin hilos propios: aquí se prueba la visita con conector
   return llamadas;
 }
 async function entregada(o, extra = {}) {
@@ -22,13 +23,12 @@ async function entregada(o, extra = {}) {
 }
 
 describe("la decisión de despertar, pura", () => {
-  const base = { regla: { despierta: 1, solo_si_urge: 0 }, urge: false, trabaja: true, motor: "visita", tieneDespertador: true, sesionViva: false };
+  const base = { regla: { despierta: 1, solo_si_urge: 0 }, urge: false, trabaja: true, tieneDespertador: true, sesionViva: false };
   it("despierta solo si todo se cumple, y dice por qué no", () => {
     expect(decidir(base).despertar).toBe(true);
     expect(decidir({ ...base, regla: { despierta: 0 } }).despertar).toBe(false);
     expect(decidir({ ...base, regla: { despierta: 1, solo_si_urge: 1 } }).porque).toContain("prisa");
     expect(decidir({ ...base, sesionViva: true }).porque).toContain("sesión");
-    expect(decidir({ ...base, motor: "api" }).despertar).toBe(false);
     expect(decidir({ ...base, trabaja: false }).despertar).toBe(false);
     expect(decidir({ ...base, tieneDespertador: false }).despertar).toBe(false);
   });
@@ -100,38 +100,7 @@ describe("despertar de verdad", () => {
   });
 });
 
-describe("la IA por API", () => {
-  const meta = (texto) => async (url, op) => {
-    expect(url).toBe("https://api.meta.ai/v1/messages");
-    expect(op.headers.authorization).toBe("Bearer llave-meta");
-    return Response.json({ content: [{ type: "thinking", thinking: "…" }, { type: "text", text: texto }], usage: { input_tokens: 100, output_tokens: 20 } });
-  };
-  it("apagada no corre; encendida, el supervisor deja su parte esperando tu sí y con el sí queda hecho", async () => {
-    const o = await oficina({ env: { ...ENV, META_API_KEY: "llave-meta" } });
-    o.traer = meta("Parte: todo en orden.");
-    const t = (await o.pedir("POST", "/api/tareas", { titulo: "Parte diario", texto: "Resume", agente_id: "ag_supervisor" })).datos;
-    await o.reloj();
-    expect((await o.pedir("GET", "/api/tareas?estado=fallida")).datos[0].error).toContain("apagada");
-    await o.pedir("POST", `/api/tareas/${t.id}/reintentar`);
-    expect((await o.pedir("PUT", "/api/ia", { encendido: true, proveedor: "meta", modelo: "muse-ember-1.1", tope_llamadas_dia: 1 })).datos.tiene_llave).toBe(true);
-    expect((await o.reloj()).motores).toBe(1);
-    const ap = (await o.pedir("GET", "/api/aprobaciones")).datos[0];
-    expect(ap.borrador).toBe("Parte: todo en orden.");
-    await o.pedir("POST", `/api/aprobaciones/${ap.id}/decidir`, { decision: "si" });
-    expect((await o.pedir("GET", "/api/tareas?estado=hecha")).datos.length).toBe(1);
-    // El tope del día: la segunda llamada no sale.
-    await o.pedir("POST", "/api/tareas", { titulo: "Otro", agente_id: "ag_supervisor" });
-    await o.reloj();
-    expect((await o.pedir("GET", "/api/tareas?estado=fallida")).datos[0].error).toContain("tope");
-  });
-  it("pedir_al_agente contesta al momento por MCP, rotulado como texto del agente", async () => {
-    const o = await oficina({ env: { ...ENV, META_API_KEY: "llave-meta" } });
-    o.traer = meta("Hay 2 tareas en cola.");
-    await o.pedir("PUT", "/api/ia", { encendido: true, proveedor: "meta", modelo: "muse-ember-1.1", tope_llamadas_dia: 5 });
-    const dueno = (await o.pedir("POST", "/api/llaves", { nombre: "Mi Claude" })).datos.llave;
-    const r = await o.mcp(dueno, "pedir_al_agente", { agente: "SUPERVISOR", pedido: "¿Cómo va la oficina?" });
-    expect(r.texto_del_agente).toBe("Hay 2 tareas en cola.");
-  });
+describe("conectar una tarea programada", () => {
   it("el prompt para Claude en Chrome trae la instrucción fija y una llave nueva, que entra por MCP", async () => {
     const o = await oficina();
     const g = (await o.pedir("POST", "/api/guia/agente/ag_redactor")).datos;

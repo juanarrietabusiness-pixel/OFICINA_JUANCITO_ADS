@@ -32,7 +32,7 @@ const grupos = [
   { id: 5, nombre: "Prospección", color: "#C77DFF", orden: 5, visible: true, activo: false },
 ];
 const ag = (id, nombre, puesto, grupo_id, color, extra = {}) => ({
-  id, nombre, puesto, grupo_id, motor: "visita", requiere: "", alcance_islas: [], color,
+  id, nombre, puesto, grupo_id, requiere: "", alcance_islas: [], color,
   lider: false, activo: true, visible: true, orden: id, ...extra,
 });
 const agentes = [
@@ -41,13 +41,13 @@ const agentes = [
   ag(3, "Iker", "Diseño", 2, "#5CC8FF", { ocupado: true }),
   ag(4, "Vera", "Guiones", 2, "#7AA2FF", { espera: true }),
   ag(5, "Tomás", "Video", 2, "#4F7BFF", { activo: false }),
-  ag(6, "Pau", "Historias", 2, "#88B8FF", { motor: "api" }),
+  ag(6, "Pau", "Historias", 2, "#88B8FF"),
   ag(7, "Ada", "Campañas", 3, "#FF8A3D", { lider: true, requiere: "publicidad", ocupado: true }),
-  ag(8, "Rui", "Métricas de anuncios", 3, "#FFA95E", { requiere: "publicidad", motor: "api" }),
+  ag(8, "Rui", "Métricas de anuncios", 3, "#FFA95E", { requiere: "publicidad" }),
   ag(9, "Mila", "Informes", 4, "#35C98E", { lider: true }),
   ag(10, "Odín", "Tiendas", 4, "#5FD9A8", { requiere: "tienda", alcance_islas: [1] }),
   ag(11, "Sol", "Buscar prospectos", 5, "#C77DFF", { alcance_islas: [2, 3] }),
-  ag(12, "Leo", "Competencia", 5, "#D59BFF", { motor: "api", alcance_islas: [2, 3] }),
+  ag(12, "Leo", "Competencia", 5, "#D59BFF", { alcance_islas: [2, 3] }),
 ];
 
 const q = new URLSearchParams(location.search);
