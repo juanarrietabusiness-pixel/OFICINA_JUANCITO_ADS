@@ -102,7 +102,12 @@ async function disparar(ctx, agente, d, texto, motivo) {
     });
     if (!r.ok) { estado = "fallo"; duda = r.status >= 500; detalle = ERRORES[r.status] || `Claude contestó ${r.status}.`; }
     else enlace = enlaceDe((await r.json().catch(() => null))?.claude_code_session_url);
-  } catch { estado = "fallo"; duda = true; detalle = "No hubo respuesta de Claude a tiempo. No se reintenta: podría abrir dos sesiones."; }
+  } catch (e) {
+    estado = "fallo"; duda = true;
+    detalle = e?.name === "TimeoutError" ? "No hubo respuesta de Claude a tiempo. No se reintenta: podría abrir dos sesiones."
+      : `La conexión con Claude falló (${e?.name || "error"}). Mira en Claude si el hilo se abrió antes de repetir.`;
+    console.error("disparo", e?.name, e?.message);
+  }
   await ctx.db.prepare("UPDATE despertadores SET ultimo = ?, ultimo_estado = ? WHERE agente_id = ?").bind(ctx.ahora, estado === "ok" ? "ok" : detalle, agente.id).run();
   await apuntar(ctx, agente.id, motivo, estado, detalle);
   return { desperto: estado === "ok", porque: detalle, enlace, duda };
