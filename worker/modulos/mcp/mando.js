@@ -5,7 +5,7 @@ import * as T from "../tareas/logica.js";
 import { agentes } from "../agentes/logica.js";
 import { clientes } from "../clientes/logica.js";
 import { rotular } from "./agente.js";
-import { decir, leer, nuevasDelDueno, rotulado } from "../sala/logica.js";
+import { avances, decir, leer, nuevasDelDueno, rotulado } from "../sala/logica.js";
 import { conversacion, enviar } from "../chat/logica.js";
 import { id } from "../../nucleo/ids.js";
 import { Rechazo } from "../../nucleo/respuesta.js";
@@ -83,10 +83,12 @@ export const DE_MANDO = [
         que_sigue: `Entrega cada uno con entregar_pedido y su clave.${r.hay_mas ? " Al acabar, llama otra vez a tomar_ronda: quedan más." : ""}` };
     } },
   { nombre: "ver_pedidos", para: MANDAN, lee: true, propiedades: { estado: { type: "string", enum: ["abiertas", ...Object.keys(ESTADOS_TAREA)], description: "Opcional: solo los de ese estado." } },
-    descripcion: "Los últimos pedidos que se mandaron a los agentes (máximo 40), con su estado y el enlace de su hilo. Para leer lo que entregó uno, ver_pedido.",
+    descripcion: "Los últimos pedidos que se mandaron a los agentes (máximo 40), con su estado, cuándo se pidieron, cuándo terminaron, el último avance de los abiertos y el enlace de su hilo. Para leer lo que entregó uno, ver_pedido.",
     hacer: async (ctx, a) => {
       const [l, n] = [await T.listar(ctx, { conDisparo: true, estado: a.estado, tope: 41 }), await nombres(ctx)];
-      return { nota: `${Math.min(l.length, 40)} pedido(s).`, hay_mas: l.length > 40, pedidos: l.slice(0, 40).map((t) => resumen(t, n)), que_sigue: "Los que «te pregunta» esperan una respuesta: seguir_pedido." };
+      const van = l.slice(0, 40), dicho = await avances(ctx, van.filter((t) => !t.terminada).map((t) => t.id));
+      return { nota: `${van.length} pedido(s).`, hay_mas: l.length > 40,
+        pedidos: van.map((t) => ({ ...resumen(t, n), creado: fechaTexto(t.creada), terminado: t.terminada ? fechaTexto(t.terminada) : undefined, avance_texto_del_agente: dicho.get(t.id) })), que_sigue: "Los que «te pregunta» esperan una respuesta: seguir_pedido." };
     } },
   { nombre: "ver_pedido", para: TRABAJAN, propiedades: { pedido_id: ID, clave: S(60, "Solo si eres el hilo que lo está haciendo: la clave de tu disparo.") }, requeridos: ["pedido_id"],
     descripcion: "Un pedido entero: qué se pidió, cómo va, qué se habló y qué entregó. Si eres el hilo que lo hace, llámala al empezar con tu clave: confirma el pedido, dice si ya tiene el sí del dueño y trae lo último que escribió.",
