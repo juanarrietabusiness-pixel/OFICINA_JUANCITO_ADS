@@ -219,6 +219,21 @@ describe("quién puede mandar", () => {
     for (const l of [o.hilo, "nada", ""]) expect((await o.pedir("POST", "/api/mando/externo", { instruccion: "Contenido de Rofer dos" }, con(l))).estado).toBe(401);
     expect(o.salieron.length).toBe(1);
   });
+  it("ver_pedidos dice cuándo empezó y terminó cada uno, y el último avance solo de los abiertos", async () => {
+    const o = await conMando();
+    await o.manda("Contenido de Rofer");
+    const avisa = (texto) => o.mcp(o.hilo, "avisar_avance", { pedido_id: o.salieron[0].pedido_id, clave: o.salieron[0].clave, texto });
+    await avisa("Llevo 2 de 6");
+    await avisa("Llevo 4 de 6");
+    const uno = async () => (await o.mcp(o.duet, "ver_pedidos")).pedidos[0];
+    const antes = await uno();
+    expect(antes.creado).toMatch(/\d+\/\d+ \d\d:\d\d$/);
+    expect([antes.terminado, antes.avance_texto_del_agente]).toEqual([undefined, "Llevo 4 de 6"]);
+    await o.entrega(0, "hecho", "Quedaron seis");
+    const luego = await uno();
+    expect(luego.terminado).toMatch(/\d+\/\d+ \d\d:\d\d$/);
+    expect(luego.avance_texto_del_agente).toBe(undefined);
+  });
   it("los pedidos de otro espacio no se ven", async () => {
     const o = await conMando();
     const { pedidos: [{ pedido_id }] } = await o.manda("Contenido de Rofer");

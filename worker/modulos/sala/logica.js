@@ -29,6 +29,15 @@ export async function leer(ctx, { tarea_id = null, tope = 30 } = {}) {
     : ctx.db.prepare("SELECT * FROM sala WHERE espacio_id = ? AND tarea_id IS NULL ORDER BY id DESC LIMIT ?").bind(ctx.espacio, tope);
   return (await q.all()).results.reverse();
 }
+/** El último aviso que dejó el hilo en cada uno de esos pedidos: Map(tarea_id → texto). Tope: 40 pedidos. */
+export async function avances(ctx, ids) {
+  const l = ids.slice(0, 40);
+  if (!l.length) return new Map();
+  const { results } = await ctx.db
+    .prepare(`SELECT tarea_id, texto FROM sala WHERE id IN (SELECT MAX(id) FROM sala WHERE espacio_id = ? AND de = 'hilo' AND tarea_id IN (${l.map(() => "?").join(",")}) GROUP BY tarea_id) LIMIT 40`)
+    .bind(ctx.espacio, ...l).all();
+  return new Map(results.map((f) => [f.tarea_id, f.texto]));
+}
 /** Un mensaje listo para que lo lea un Claude: se sabe quién habla y si es una orden o un reporte. */
 export function rotulado(m) {
   const base = { id: m.id, quien: m.nombre, cuando: fechaTexto(m.creado), responde_a: m.responde_a || undefined };
